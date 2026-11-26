@@ -78,7 +78,8 @@ admin_inicio('Comércios com Instagram', $admin);
     padding: 10px 12px 10px 18px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; max-width: 92vw; }
   .ig-aviso[hidden] { display: none; }
   .ig-aviso .botao { background: #fff; }
-  .ig-copiar.copiada { background: var(--verde) !important; color: #fff !important; }
+  .ig-abrir.copiada { background: var(--verde) !important; color: #fff !important; }
+  .ig-abrir small { opacity: .85; font-weight: 700; }
   tr.ig-seguido td { background: #e9f6ee; }
   tr.ig-pulado td { background: #f3f3f3; color: #888; }
   tr.ig-seguido .ig-marcar, tr.ig-pulado .ig-marcar { display: none; }
@@ -88,7 +89,7 @@ admin_inicio('Comércios com Instagram', $admin);
 </style>
 <h1>📸 Comércios com Instagram</h1>
 <p class="discreto">Fichas ativas das cidades ligadas que têm Instagram. 🔁 = o mesmo perfil está em mais de uma ficha (rede ou franquia).
-  Toque em <b>Abrir</b>, siga com a sua mão no Instagram e volte para marcar <b>Já segui</b>. Ritmo seguro: até <?= SEGUIR_POR_HORA ?> por hora.</p>
+  Toque em <b>Abrir</b>: o Instagram abre e a mensagem de apresentação já fica copiada, é só seguir, colar no Direct e voltar para marcar <b>Já segui</b>. Ritmo seguro: até <?= SEGUIR_POR_HORA ?> por hora.</p>
 <p><a href="<?= h($link(['cidade' => ''])) ?>"><?= $cidade === '' ? '<strong>Todas</strong>' : 'Todas' ?></a>
   <?php foreach (CIDADES as $s => $c): ?> · <a href="<?= h($link(['cidade' => $s])) ?>"><?= $s === $cidade ? '<strong>' . h($c[0]) . '</strong>' : h($c[0]) ?></a><?php endforeach ?></p>
 <p><strong><?= num($total) ?></strong> comércios ·
@@ -109,8 +110,8 @@ admin_inicio('Comércios com Instagram', $admin);
     <td><a href="<?= h(url_publica(caminho_ficha((int)$l['id'], $l['nome'], $l['cidade']))) ?>" target="_blank" rel="noopener"><?= h($l['nome']) ?></a><?= isset($repetidos[$pf]) ? ' 🔁' : '' ?>
       <br><span class="discreto"><?= h(nome_cidade($l['cidade'])) ?><?= (int)$l['vis'] ? ' · 👁 ' . num((int)$l['vis']) . ' vista' . ((int)$l['vis'] === 1 ? '' : 's') : '' ?><?= (int)$l['toques'] ? ' · 📞 ' . num((int)$l['toques']) : '' ?><?= (int)$l['pedidos'] ? ' · 🙋 ' . num((int)$l['pedidos']) . ' pedido' . ((int)$l['pedidos'] === 1 ? '' : 's') : '' ?></span></td>
     <td><div class="ig-acoes">
-      <a class="botao ig-abrir" href="https://instagram.com/<?= h(rawurlencode($l['insta'])) ?>" target="_blank" rel="noopener">Abrir @<?= h($l['insta']) ?></a>
-      <button type="button" class="botao contorno ig-copiar" data-msg="<?= h(instagram_mensagem($l)) ?>">📋 Copiar mensagem</button>
+      <a class="botao ig-abrir" href="https://instagram.com/<?= h(rawurlencode($l['insta'])) ?>" target="_blank" rel="noopener" data-msg="<?= h(instagram_mensagem($l)) ?>"
+        title="Abre o Instagram e já copia a mensagem para colar no Direct">Abrir @<?= h($l['insta']) ?> <small>+ copiar</small></a>
       <button type="button" class="botao ig-marcar" data-acao="seguido">✅ Já segui</button>
       <button type="button" class="botao contorno ig-marcar" data-acao="pulado">Pular</button>
       <span class="ig-situacao ig-desfazer"><span class="ig-texto"><?= $st === 'seguido' ? '✅ Seguido' : ($st === 'pulado' ? 'Pulado' : '') ?></span>
@@ -151,12 +152,14 @@ admin_inicio('Comércios com Instagram', $admin);
     document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } finally { t.remove(); }
     return Promise.resolve();
   }
+  // 26/11 (pedido do usuário): tocar em "Abrir @perfil" abre o Instagram (o link segue normal) e já copia a mensagem
   document.addEventListener('click', function (ev) {
-    var c = ev.target.closest('.ig-copiar'); if (!c) return;
+    var c = ev.target.closest('.ig-abrir'); if (!c) return;
+    var antes = c.innerHTML;
     copiar(c.getAttribute('data-msg')).then(function () {
-      var antes = '📋 Copiar mensagem'; c.textContent = '✔ Copiada!'; c.classList.add('copiada');
-      setTimeout(function () { c.textContent = antes; c.classList.remove('copiada'); }, 2500);
-    }).catch(function () { prompt('Copie a mensagem:', c.getAttribute('data-msg')); });
+      c.innerHTML = '✔ Mensagem copiada'; c.classList.add('copiada');
+      setTimeout(function () { c.innerHTML = antes; c.classList.remove('copiada'); }, 3000);
+    }).catch(function () {});
   });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-acao]'); if (!b) return;
