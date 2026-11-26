@@ -651,3 +651,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (26/11) Pausado: a organização do Google Cloud bloqueia chave de conta de serviço (iam.disableServiceAccountKeyCreation).
     O cartão "🔎 Apareceram no Google" saiu dos Números enquanto não houver ligação (pedido do usuário); o código fica pronto.
     Alternativa se voltar: conectar pelo login Google do admin (OAuth com webmasters.readonly e refresh token), sem chave.
+94. ✅ Ondas do Google maiores (26/11, pedido do usuário): da 2ª onda em diante entram 150 fichas por cidade por semana
+    (antes 100). inc/guia.php: GOOGLE_ONDA_INICIAL = 100 (1ª onda), GOOGLE_ONDA = 150, google_total_onda(): 100, 250, 400, 550...
+    2ª onda na sexta 27/11 à 00:00 (a onda vira com a data; o aquecer-cache das 00:00 já recalcula os cortes, o sitemap e
+    as páginas). Pausar em /admin/google.php se o Search Console mostrar queda.

@@ -182,7 +182,8 @@ function confirmacao_por_cidade(): array {
  *  - Página da cidade sempre; área e tipo com 3+ fichas no Google; busca, bairro e "Aberto agora" fora.
  * Motivo: o Localiza Fácil caiu ao subir 59 mil fichas copiadas do Google Maps de uma vez; aqui o Google vê o site crescer devagar.
  */
-const GOOGLE_ONDA = 100;            // fichas por cidade em cada onda (1 onda por semana)
+const GOOGLE_ONDA_INICIAL = 100;    // fichas por cidade na 1ª onda (20/11)
+const GOOGLE_ONDA = 150;            // fichas a mais por cidade em cada onda seguinte (26/11, pedido do usuário: era 100; 1 onda por semana)
 const GOOGLE_MIN_AVALIACOES = 5;    // avaliações no Google para entrar na fila sem confirmação
 /**
  * 23/11 (passo 76): cidades que vieram SEM o número de avaliações do Google Maps (popularidade 0 em todas): a fila das
@@ -227,7 +228,9 @@ function google_onda_atual(): int {
     $dias = (int)floor((strtotime($fim) - strtotime($e['inicio'])) / 86400) - $e['dias_pausados'];
     return 1 + intdiv(max(0, $dias), 7);
 }
-function google_limite_por_cidade(): int { return google_onda_atual() * GOOGLE_ONDA; }
+/** Total de fichas por cidade até a onda $onda: a 1ª tem GOOGLE_ONDA_INICIAL e cada uma depois soma GOOGLE_ONDA. */
+function google_total_onda(int $onda): int { return $onda < 1 ? 0 : GOOGLE_ONDA_INICIAL + ($onda - 1) * GOOGLE_ONDA; }
+function google_limite_por_cidade(): int { return google_total_onda(google_onda_atual()); }
 
 /**
  * 20/11 (opção B, escolhida pelo usuário): cada onda de GOOGLE_ONDA fichas é dividida entre as áreas, na ordem de
@@ -241,8 +244,9 @@ function google_dividir(int $onda, array $fila): array {
     $pesos = GOOGLE_ONDA_PESOS;
     $vagas = [];
     $usado = 0;
-    foreach ($pesos as $i => $peso) { $g = $i + 1; $vagas[$g] = min((int)($fila[$g] ?? 0), $peso * $onda); $usado += $vagas[$g]; }
-    $sobra = $onda * GOOGLE_ONDA - $usado;
+    $total = google_total_onda($onda);   // os pesos somam 100: cada área fica com peso% do total da onda
+    foreach ($pesos as $i => $peso) { $g = $i + 1; $vagas[$g] = min((int)($fila[$g] ?? 0), intdiv($peso * $total, 100)); $usado += $vagas[$g]; }
+    $sobra = $total - $usado;
     foreach ($vagas as $g => $v) {
         if ($sobra <= 0) break;
         $mais = min($sobra, (int)($fila[$g] ?? 0) - $v);
