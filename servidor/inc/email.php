@@ -12,6 +12,7 @@ require_once __DIR__ . '/base.php';
 
 const EMAIL_TIPOS = ['equipe' => 'Da equipe', 'aviso' => 'Aviso automático', 'contato' => 'Formulário de contato', 'teste' => 'Teste'];
 const EMAIL_STATUS = ['fila' => 'Na fila', 'enviado' => 'Enviado', 'erro' => 'Não foi', 'pulado' => 'Pulado (pediu para não receber)'];
+const EMAIL_RESERVA = 30;   // 26/11: acima do limite do dia, ainda saem testes, avisos, contato e e-mails para uma pessoa só (até limite + 30, abaixo dos ~500 do Gmail)
 const EMAIL_LIMITE_PADRAO = 450;      // por 24 h; o Gmail comum bloqueia o envio por um dia acima de ~500
 const EMAIL_POR_RODADA = 20;          // por minuto (cron)
 const EMAIL_TENTATIVAS = 3;
@@ -219,11 +220,20 @@ function email_processar(int $max = EMAIL_POR_RODADA): array {
     $r = ['enviados' => 0, 'falhas' => 0, 'sobrou' => 0, 'parou' => null];
     if (!email_pronto()) return $r + ['parou' => 'Falta aplicar a mudança 037.'];
     if (!email_configurado()) { $r['parou'] = 'Falta a senha de app do Gmail no config.'; return $r; }
-    $livres = email_limite_dia() - email_enviados_24h();
+    $enviados = email_enviados_24h();
+    $livres = email_limite_dia() - $enviados;
+    // 26/11 (pedido do usuário): com o limite do dia batido, a reserva ainda deixa sair o que é para uma pessoa só
+    // (teste, aviso automático, formulário de contato, e-mail da equipe para um só endereço); os envios em massa esperam
+    $so_individuais = $livres <= 0;
+    if ($so_individuais) $livres = email_limite_dia() + EMAIL_RESERVA - $enviados;
     if ($livres <= 0) { $r['parou'] = 'Limite do dia atingido (' . email_limite_dia() . ' em 24 h); continua sozinho depois.'; return $r; }
-    $fila = linhas("SELECT * FROM emails WHERE status = 'fila' AND (proxima_em IS NULL OR proxima_em <= NOW())
+    $fila = linhas("SELECT * FROM emails WHERE status = 'fila' AND (proxima_em IS NULL OR proxima_em <= NOW())"
+        . ($so_individuais ? " AND (tipo <> 'equipe' OR lote_id IN (SELECT id FROM emails_lotes WHERE total = 1))" : '') . "
         ORDER BY FIELD(tipo, 'teste', 'aviso', 'contato', 'equipe'), id LIMIT " . min($max, $livres));
-    if (!$fila) return $r;
+    if (!$fila) {
+        if ($so_individuais) $r['parou'] = 'Limite do dia atingido (' . email_limite_dia() . ' em 24 h); os envios em massa continuam sozinhos depois.';
+        return $r;
+    }
     $s = null;
     try {
         $s = smtp_abrir();

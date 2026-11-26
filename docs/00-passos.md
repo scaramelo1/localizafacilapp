@@ -657,3 +657,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (antes 100). inc/guia.php: GOOGLE_ONDA_INICIAL = 100 (1ª onda), GOOGLE_ONDA = 150, google_total_onda(): 100, 250, 400, 550...
     2ª onda na sexta 27/11 à 00:00 (a onda vira com a data; o aquecer-cache das 00:00 já recalcula os cortes, o sitemap e
     as páginas). Pausar em /admin/google.php se o Search Console mostrar queda.
+95. ✅ Reserva de e-mails acima do limite (26/11, pedido do usuário: limite de 450 batido e precisava mandar 1 e-mail).
+    inc/email.php: com o limite do dia atingido, ainda saem (até limite + EMAIL_RESERVA = 30, abaixo dos ~500 do Gmail)
+    testes, avisos automáticos, formulário de contato e e-mails da equipe para uma pessoa só (lote de 1); os envios em
+    massa esperam. Admin > Alteração: quem assumiu pelo Plano Grátis aparece como "de graça", não mais "pago por".
+    Mandado à Ana Cristina (Vitale, ficha 1009, cristina.tex46@gmail.com): agradecimento + benefícios do Básico.
