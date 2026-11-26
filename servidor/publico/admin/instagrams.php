@@ -5,6 +5,7 @@
 require __DIR__ . '/../../inc/admin.php';
 require_once __DIR__ . '/../../inc/numeros.php';   // num()
 require_once __DIR__ . '/../../inc/instagram-seguir.php';
+require_once __DIR__ . '/../../inc/apk.php';   // PACOTE_ANDROID
 $admin = exigir_admin();
 
 // marcar sem recarregar a página (fetch): responde o estado do perfil e os números
@@ -50,6 +51,16 @@ if (($_GET['baixar'] ?? '') === 'csv') {
 }
 $total = count($lista);
 if ($so_faltam) $lista = array_values(array_filter($lista, fn($l) => !isset($estado[mb_strtolower($l['insta'])])));
+/** 26/11 (pedido do usuário): mensagem curta para o Direct do Instagram, apresentando o site e o app (sem planos nem preços). */
+function instagram_mensagem(array $l): string {
+    $nome = nome_curto((string)$l['nome'], 50);
+    return "Olá, equipe {$nome}! Tudo bem? 😊\n\n"
+        . 'Somos o Localiza Fácil App, o guia dos comércios e serviços de ' . nome_cidade((string)$l['cidade']) . ". O {$nome} já aparece no nosso site e no app, de graça:\n"
+        . url_publica(caminho_ficha((int)$l['id'], (string)$l['nome'], (string)$l['cidade'])) . "\n\n"
+        . "Por lá, as pessoas da cidade encontram vocês e chamam direto no WhatsApp. Vale conferir se o telefone, o endereço e o horário estão certos: dá para atualizar de graça pelo próprio link.\n\n"
+        . "O app já está na Google Play: https://play.google.com/store/apps/details?id=" . PACOTE_ANDROID . "\n\n"
+        . 'Se gostarem, compartilhem com os clientes! 💚';
+}
 $por_cidade = $lista ? ['' => $lista] : [];   // 26/11: uma lista só, na ordem dos melhores (a cidade vai na linha)
 $link = fn(array $m) => '?' . http_build_query(array_filter(array_merge(['cidade' => $cidade, 'faltam' => $so_faltam ? '1' : ''], $m)));
 
@@ -61,6 +72,7 @@ admin_inicio('Comércios com Instagram', $admin);
   .ig-acoes .botao { min-height: 0; padding: 7px 12px; font-size: .9rem; }
   .ig-abrir { background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af) !important; color: #fff !important; }
   .ig-situacao { font-weight: 800; font-size: .9rem; }
+  .ig-copiar.copiada { background: var(--verde) !important; color: #fff !important; }
   tr.ig-seguido td { background: #e9f6ee; }
   tr.ig-pulado td { background: #f3f3f3; color: #888; }
   tr.ig-seguido .ig-marcar, tr.ig-pulado .ig-marcar { display: none; }
@@ -90,6 +102,7 @@ admin_inicio('Comércios com Instagram', $admin);
       <br><span class="discreto"><?= h(nome_cidade($l['cidade'])) ?><?= (int)$l['vis'] ? ' · 👁 ' . num((int)$l['vis']) . ' vista' . ((int)$l['vis'] === 1 ? '' : 's') : '' ?><?= (int)$l['toques'] ? ' · 📞 ' . num((int)$l['toques']) : '' ?><?= (int)$l['pedidos'] ? ' · 🙋 ' . num((int)$l['pedidos']) . ' pedido' . ((int)$l['pedidos'] === 1 ? '' : 's') : '' ?></span></td>
     <td><div class="ig-acoes">
       <a class="botao ig-abrir" href="https://instagram.com/<?= h(rawurlencode($l['insta'])) ?>" target="_blank" rel="noopener">Abrir @<?= h($l['insta']) ?></a>
+      <button type="button" class="botao contorno ig-copiar" data-msg="<?= h(instagram_mensagem($l)) ?>">📋 Copiar mensagem</button>
       <button type="button" class="botao ig-marcar" data-acao="seguido">✅ Já segui</button>
       <button type="button" class="botao contorno ig-marcar" data-acao="pulado">Pular</button>
       <span class="ig-situacao ig-desfazer"><span class="ig-texto"><?= $st === 'seguido' ? '✅ Seguido' : ($st === 'pulado' ? 'Pulado' : '') ?></span>
@@ -107,6 +120,20 @@ admin_inicio('Comércios com Instagram', $admin);
     ritmo.classList.toggle('passou', n.hora >= limite);
   }
   mostrar(<?= json_encode($n) ?>);
+  // 📋 Copiar mensagem: copia o texto pronto da loja para colar no Direct do Instagram
+  function copiar(txt) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+    var t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } finally { t.remove(); }
+    return Promise.resolve();
+  }
+  document.addEventListener('click', function (ev) {
+    var c = ev.target.closest('.ig-copiar'); if (!c) return;
+    copiar(c.getAttribute('data-msg')).then(function () {
+      var antes = '📋 Copiar mensagem'; c.textContent = '✔ Copiada!'; c.classList.add('copiada');
+      setTimeout(function () { c.textContent = antes; c.classList.remove('copiada'); }, 2500);
+    }).catch(function () { prompt('Copie a mensagem:', c.getAttribute('data-msg')); });
+  });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-acao]'); if (!b) return;
     var tr = b.closest('tr'), perfil = tr.getAttribute('data-perfil'), corpo = new FormData();
