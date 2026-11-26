@@ -6,24 +6,7 @@
 require __DIR__ . '/../../inc/admin.php';
 require_once __DIR__ . '/../../inc/numeros.php';   // num()
 $admin = exigir_admin();
-const SEGUIR_POR_HORA = 15;
-const SEGUIR_LIXO = ['invites', 'p', 'reel', 'reels', 'explore', 'accounts', 'stories', 'tv', 'instagram'];
-$arq = config()['dados_dir'] . '/instagram-seguir.json';
-
-/** Lê (e, com $mudar, grava) o progresso com trava, para dois celulares ao mesmo tempo não se atropelarem. */
-function seguir_estado(string $arq, ?callable $mudar = null): array {
-    $h = fopen($arq, 'c+');
-    if (!$h) return [];
-    flock($h, $mudar ? LOCK_EX : LOCK_SH);
-    $d = json_decode((string)stream_get_contents($h), true);
-    $d = is_array($d) ? $d : [];
-    if ($mudar) {
-        $d = $mudar($d);
-        ftruncate($h, 0); rewind($h); fwrite($h, json_encode($d, JSON_UNESCAPED_UNICODE));
-    }
-    flock($h, LOCK_UN); fclose($h);
-    return $d;
-}
+require_once __DIR__ . '/../../inc/instagram-seguir.php';
 
 $cidade = isset(CIDADES[$_GET['cidade'] ?? $_POST['cidade'] ?? '']) ? (string)($_GET['cidade'] ?? $_POST['cidade']) : '';
 $voltar = 'admin/seguir-instagram.php' . ($cidade ? '?cidade=' . rawurlencode($cidade) : '');
@@ -33,10 +16,7 @@ if (e_post()) {
     $perfil = mb_strtolower(trim((string)($_POST['perfil'] ?? ''), " @\t"));
     $acao = (string)($_POST['acao'] ?? '');
     if ($perfil !== '' && in_array($acao, ['seguido', 'pulado', 'desfazer'], true)) {
-        seguir_estado($arq, function (array $d) use ($perfil, $acao) {
-            if ($acao === 'desfazer') unset($d[$perfil]); else $d[$perfil] = ['s' => $acao, 'em' => time()];
-            return $d;
-        });
+        seguir_marcar($perfil, $acao);
         if ($acao !== 'desfazer') $_SESSION['seguir_ultimo'] = $perfil; else unset($_SESSION['seguir_ultimo']);
     }
     ir($voltar);
@@ -50,13 +30,13 @@ $fichas = linhas('SELECT p.id, p.nome, p.cidade, p.tipo, c.nome AS area, ' . SQL
 $ordem_cid = array_flip(array_keys(CIDADES));
 $perfis = [];
 foreach ($fichas as $f) {
-    if ($f['perfil'] === '' || in_array($f['perfil'], SEGUIR_LIXO, true)) continue;
+    if ($f['perfil'] === '' || in_array($f['perfil'], INSTAGRAM_LIXO, true)) continue;
     $perfis[$f['perfil']]['fichas'][] = $f;
     $perfis[$f['perfil']]['cidade'] ??= $f['cidade'];
 }
 uksort($perfis, fn($a, $b) => ($ordem_cid[$perfis[$a]['cidade']] ?? 99) <=> ($ordem_cid[$perfis[$b]['cidade']] ?? 99));   // estável no PHP 8
 
-$estado = seguir_estado($arq);
+$estado = seguir_estado();
 $agora = time();
 $feitos = fn(string $tipo, int $desde = 0) => count(array_filter($estado, fn($e) => $e['s'] === $tipo && $e['em'] >= $desde));
 $na_hora = $feitos('seguido', $agora - 3600);

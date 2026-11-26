@@ -640,4 +640,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Instagram e arrisca a conta). Admin > Comércios > ➕ Seguir no Instagram (/admin/seguir-instagram.php): um perfil por
     vez (um por Instagram; rede com várias fichas aparece uma vez), "Abrir o Instagram" → seguir com a mão → "Já segui",
     "Pular", "Desfazer"; filtro por cidade com progresso; aviso ao passar de 15 na última hora. Ordem: cidades na ordem
-    do guia, Destaque primeiro, depois os mais conhecidos. Progresso em /var/lib/guia-novo/instagram-seguir.json.
+    do guia, Destaque primeiro, depois os mais conhecidos. Progresso em /var/lib/guia-novo/instagram-seguir.json
+    (inc/instagram-seguir.php). Também na lista 📸 Com Instagram (pedido do usuário): sem a coluna de tipo, o @ virou o
+    botão "Abrir", e cada linha tem "Já segui", "Pular" e "Desfazer" (sem recarregar; marca todas as fichas do mesmo
+    perfil), contador fixo no topo e "Só os que faltam seguir". "whatsapp", "facebook" e "meta" saíram como perfil.
