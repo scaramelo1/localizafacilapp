@@ -19,9 +19,19 @@ if (e_post()) {
 
 $cidade = isset(CIDADES[$_GET['cidade'] ?? '']) ? (string)$_GET['cidade'] : '';
 $so_faltam = ($_GET['faltam'] ?? '') === '1';
-$lista = linhas('SELECT p.id, p.nome, p.cidade, p.tipo, c.nome AS area, TRIM(LEADING "@" FROM TRIM(p.instagram)) AS insta
+// 26/11 (pedido do usuário): os melhores primeiro, igual ao "Quem chamar hoje": vistas dos últimos 30 dias + 3 x pedidos de
+// informação, depois contatos; empate (a maioria ainda sem vista) = os mais conhecidos no Google (popularidade e avaliações)
+$desde30 = desde_dias(30);
+$ped = '0';
+try { valor('SELECT 1 FROM pedidos_info LIMIT 1');
+    $ped = "COALESCE((SELECT SUM(total) FROM pedidos_info pi WHERE pi.profissional_id = p.id AND pi.dia >= '$desde30'), 0)"; } catch (PDOException) {}
+$lista = linhas("SELECT p.id, p.nome, p.cidade, p.tipo, c.nome AS area, TRIM(LEADING '@' FROM TRIM(p.instagram)) AS insta,
+        COALESCE(k.vis, 0) AS vis, COALESCE(k.toques, 0) AS toques, $ped AS pedidos
     FROM profissionais p JOIN categorias c ON c.id = p.categoria_id
-    WHERE ' . visivel($cidade !== '' ? $cidade : null) . " AND COALESCE(p.instagram, '') <> '' ORDER BY p.cidade, p.nome");
+    LEFT JOIN (SELECT profissional_id, SUM(IF(tipo = 'perfil', total, 0)) AS vis, SUM(IF(tipo IN ('whatsapp','ligar','mapa','site','instagram'), total, 0)) AS toques
+        FROM contatos WHERE dia >= ? GROUP BY profissional_id) k ON k.profissional_id = p.id
+    WHERE " . visivel($cidade !== '' ? $cidade : null) . " AND COALESCE(p.instagram, '') <> ''
+    ORDER BY COALESCE(k.vis, 0) + 3 * $ped DESC, COALESCE(k.toques, 0) DESC, p.popularidade + p.total_avaliacoes * 5 DESC, p.nome", [$desde30]);
 $lista = array_values(array_filter($lista, fn($l) => $l['insta'] !== '' && !in_array(mb_strtolower($l['insta']), INSTAGRAM_LIXO, true)));
 $repetidos = array_filter(array_count_values(array_map(fn($l) => mb_strtolower($l['insta']), $lista)), fn($n) => $n > 1);
 $estado = seguir_estado();
@@ -40,8 +50,7 @@ if (($_GET['baixar'] ?? '') === 'csv') {
 }
 $total = count($lista);
 if ($so_faltam) $lista = array_values(array_filter($lista, fn($l) => !isset($estado[mb_strtolower($l['insta'])])));
-$por_cidade = [];
-foreach ($lista as $l) $por_cidade[$l['cidade']][] = $l;
+$por_cidade = $lista ? ['' => $lista] : [];   // 26/11: uma lista só, na ordem dos melhores (a cidade vai na linha)
 $link = fn(array $m) => '?' . http_build_query(array_filter(array_merge(['cidade' => $cidade, 'faltam' => $so_faltam ? '1' : ''], $m)));
 
 admin_inicio('Comércios com Instagram', $admin);
@@ -70,12 +79,15 @@ admin_inicio('Comércios com Instagram', $admin);
 <p class="ig-ritmo<?= $n['hora'] >= SEGUIR_POR_HORA ? ' passou' : '' ?>" id="ig-ritmo"></p>
 
 <?php foreach ($por_cidade as $cid => $itens): ?>
-<h2><?= h(nome_cidade($cid)) ?> (<?= num(count($itens)) ?>)</h2>
+<h2>Melhores primeiro<?= $cidade ? ' · ' . h(nome_cidade($cidade)) : '' ?> (<?= num(count($itens)) ?>)</h2>
+<p class="discreto">Mesma ordem do "Quem chamar hoje": mais vistos nos últimos 30 dias (+ 3 x pedidos de informação), depois mais contatos;
+  quem ainda não teve visita vem pelos mais conhecidos no Google.</p>
 <div class="tabela"><table class="ig-tabela">
   <tr><th>Comércio</th><th>Instagram</th></tr>
   <?php foreach ($itens as $l): $pf = mb_strtolower($l['insta']); $st = $estado[$pf]['s'] ?? ''; ?>
   <tr data-perfil="<?= h($pf) ?>" class="<?= $st ? 'ig-' . $st : '' ?>">
-    <td><a href="<?= h(url_publica(caminho_ficha((int)$l['id'], $l['nome'], $l['cidade']))) ?>" target="_blank" rel="noopener"><?= h($l['nome']) ?></a><?= isset($repetidos[$pf]) ? ' 🔁' : '' ?></td>
+    <td><a href="<?= h(url_publica(caminho_ficha((int)$l['id'], $l['nome'], $l['cidade']))) ?>" target="_blank" rel="noopener"><?= h($l['nome']) ?></a><?= isset($repetidos[$pf]) ? ' 🔁' : '' ?>
+      <br><span class="discreto"><?= h(nome_cidade($l['cidade'])) ?><?= (int)$l['vis'] ? ' · 👁 ' . num((int)$l['vis']) . ' vista' . ((int)$l['vis'] === 1 ? '' : 's') : '' ?><?= (int)$l['toques'] ? ' · 📞 ' . num((int)$l['toques']) : '' ?><?= (int)$l['pedidos'] ? ' · 🙋 ' . num((int)$l['pedidos']) . ' pedido' . ((int)$l['pedidos'] === 1 ? '' : 's') : '' ?></span></td>
     <td><div class="ig-acoes">
       <a class="botao ig-abrir" href="https://instagram.com/<?= h(rawurlencode($l['insta'])) ?>" target="_blank" rel="noopener">Abrir @<?= h($l['insta']) ?></a>
       <button type="button" class="botao ig-marcar" data-acao="seguido">✅ Já segui</button>

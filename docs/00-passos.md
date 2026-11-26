@@ -644,6 +644,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (inc/instagram-seguir.php). Também na lista 📸 Com Instagram (pedido do usuário): sem a coluna de tipo, o @ virou o
     botão "Abrir", e cada linha tem "Já segui", "Pular" e "Desfazer" (sem recarregar; marca todas as fichas do mesmo
     perfil), contador fixo no topo e "Só os que faltam seguir". "whatsapp", "facebook" e "meta" saíram como perfil.
+    Lista única, melhores primeiro (ordem do "Quem chamar hoje": vistas 30 dias + 3 x pedidos, contatos; empate pelos mais
+    conhecidos no Google), com cidade, 👁 vistas, 📞 contatos e 🙋 pedidos na linha; o filtro de cidade continua.
     (26/11) Pausado: a organização do Google Cloud bloqueia chave de conta de serviço (iam.disableServiceAccountKeyCreation).
     O cartão "🔎 Apareceram no Google" saiu dos Números enquanto não houver ligação (pedido do usuário); o código fica pronto.
     Alternativa se voltar: conectar pelo login Google do admin (OAuth com webmasters.readonly e refresh token), sem chave.
