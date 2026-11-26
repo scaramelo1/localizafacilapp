@@ -19,7 +19,8 @@ if (e_post()) {
 }
 
 $cidade = isset(CIDADES[$_GET['cidade'] ?? '']) ? (string)$_GET['cidade'] : '';
-$so_faltam = ($_GET['faltam'] ?? '') === '1';
+// 26/11 (pedido do usuário): seguidos e pulados saem da lista; "?todos=1" mostra também os já feitos (para desfazer)
+$so_faltam = ($_GET['todos'] ?? '') !== '1';
 // 26/11 (pedido do usuário): os melhores primeiro, igual ao "Quem chamar hoje": vistas dos últimos 30 dias + 3 x pedidos de
 // informação, depois contatos; empate (a maioria ainda sem vista) = os mais conhecidos no Google (popularidade e avaliações)
 $desde30 = desde_dias(30);
@@ -62,7 +63,7 @@ function instagram_mensagem(array $l): string {
         . 'Se gostarem, compartilhem com os clientes! 💚';
 }
 $por_cidade = $lista ? ['' => $lista] : [];   // 26/11: uma lista só, na ordem dos melhores (a cidade vai na linha)
-$link = fn(array $m) => '?' . http_build_query(array_filter(array_merge(['cidade' => $cidade, 'faltam' => $so_faltam ? '1' : ''], $m)));
+$link = fn(array $m) => '?' . http_build_query(array_filter(array_merge(['cidade' => $cidade, 'todos' => $so_faltam ? '' : '1'], $m)));
 
 admin_inicio('Comércios com Instagram', $admin);
 ?>
@@ -72,6 +73,11 @@ admin_inicio('Comércios com Instagram', $admin);
   .ig-acoes .botao { min-height: 0; padding: 7px 12px; font-size: .9rem; }
   .ig-abrir { background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af) !important; color: #fff !important; }
   .ig-situacao { font-weight: 800; font-size: .9rem; }
+  tr.ig-saindo { opacity: 0; transition: opacity .3s; }
+  .ig-aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; background: #12261b; color: #fff;
+    padding: 10px 12px 10px 18px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 12px; align-items: center; max-width: 92vw; }
+  .ig-aviso[hidden] { display: none; }
+  .ig-aviso .botao { background: #fff; }
   .ig-copiar.copiada { background: var(--verde) !important; color: #fff !important; }
   tr.ig-seguido td { background: #e9f6ee; }
   tr.ig-pulado td { background: #f3f3f3; color: #888; }
@@ -86,8 +92,10 @@ admin_inicio('Comércios com Instagram', $admin);
 <p><a href="<?= h($link(['cidade' => ''])) ?>"><?= $cidade === '' ? '<strong>Todas</strong>' : 'Todas' ?></a>
   <?php foreach (CIDADES as $s => $c): ?> · <a href="<?= h($link(['cidade' => $s])) ?>"><?= $s === $cidade ? '<strong>' . h($c[0]) . '</strong>' : h($c[0]) ?></a><?php endforeach ?></p>
 <p><strong><?= num($total) ?></strong> comércios ·
-  <?= $so_faltam ? '<a href="' . h($link(['faltam' => ''])) . '">Mostrar todos</a>' : '<a href="' . h($link(['faltam' => '1'])) . '">Só os que faltam seguir</a>' ?>
-  <a class="botao pequeno" href="<?= h($link(['baixar' => 'csv', 'faltam' => ''])) ?>">Baixar planilha (CSV)</a></p>
+  <?= $so_faltam ? num(count($lista)) . ' faltam · <a href="' . h($link(['todos' => '1'])) . '">Ver também os já seguidos e pulados</a>'
+      : '<a href="' . h($link(['todos' => ''])) . '">Só os que faltam</a>' ?>
+  <a class="botao pequeno" href="<?= h($link(['baixar' => 'csv', 'todos' => ''])) ?>">Baixar planilha (CSV)</a></p>
+<div class="ig-aviso" id="ig-aviso" hidden><span></span> <button type="button" class="botao contorno pequeno">Desfazer</button></div>
 <p class="ig-ritmo<?= $n['hora'] >= SEGUIR_POR_HORA ? ' passou' : '' ?>" id="ig-ritmo"></p>
 
 <?php foreach ($por_cidade as $cid => $itens): ?>
@@ -120,6 +128,22 @@ admin_inicio('Comércios com Instagram', $admin);
     ritmo.classList.toggle('passou', n.hora >= limite);
   }
   mostrar(<?= json_encode($n) ?>);
+  var soFaltam = <?= $so_faltam ? 'true' : 'false' ?>, aviso = document.getElementById('ig-aviso'), timer = null;
+  function sumir(linhas, j) {
+    var guardadas = [];
+    linhas.forEach(function (l) { guardadas.push([l, l.parentNode, l.nextSibling]); l.classList.add('ig-saindo'); });
+    setTimeout(function () { guardadas.forEach(function (g) { if (g[0].parentNode) g[0].remove(); }); }, 350);
+    aviso.querySelector('span').textContent = (j.s === 'seguido' ? '✅ @' + j.perfil + ' seguido' : '@' + j.perfil + ' pulado') + ' e tirado da lista.';
+    aviso.hidden = false;
+    aviso.querySelector('button').onclick = function () {
+      var corpo = new FormData(); corpo.append('perfil', j.perfil); corpo.append('acao', 'desfazer'); corpo.append('csrf', csrf);
+      fetch(location.pathname, { method: 'POST', body: corpo, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (k) {
+        guardadas.forEach(function (g) { g[0].className = ''; g[0].querySelector('.ig-texto').textContent = ''; g[1].insertBefore(g[0], g[2]); });
+        mostrar(k.n); aviso.hidden = true;
+      });
+    };
+    clearTimeout(timer); timer = setTimeout(function () { aviso.hidden = true; }, 8000);
+  }
   // 📋 Copiar mensagem: copia o texto pronto da loja para colar no Direct do Instagram
   function copiar(txt) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
@@ -141,11 +165,14 @@ admin_inicio('Comércios com Instagram', $admin);
     b.disabled = true;
     fetch(location.pathname, { method: 'POST', body: corpo, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
       // a marca é por perfil: atualiza todas as linhas com o mesmo Instagram (rede/franquia)
-      document.querySelectorAll('tr[data-perfil="' + CSS.escape(j.perfil) + '"]').forEach(function (l) {
+      var linhas = document.querySelectorAll('tr[data-perfil="' + CSS.escape(j.perfil) + '"]');
+      linhas.forEach(function (l) {
         l.className = j.s ? 'ig-' + j.s : '';
         l.querySelector('.ig-texto').textContent = j.s === 'seguido' ? '✅ Seguido' : (j.s === 'pulado' ? 'Pulado' : '');
       });
       mostrar(j.n);
+      // 26/11: na lista dos que faltam, o feito sai da lista (com "Desfazer" no aviso de baixo por alguns segundos)
+      if (soFaltam && j.s) sumir(linhas, j);
     }).catch(function () { alert('Não deu para salvar. Confira a internet e tente de novo.'); }).finally(function () { b.disabled = false; });
   });
 })();

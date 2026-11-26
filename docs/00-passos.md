@@ -647,7 +647,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Lista única, melhores primeiro (ordem do "Quem chamar hoje": vistas 30 dias + 3 x pedidos, contatos; empate pelos mais
     conhecidos no Google), com cidade, 👁 vistas, 📞 contatos e 🙋 pedidos na linha; o filtro de cidade continua.
     "📋 Copiar mensagem" em cada linha: texto curto para o Direct (instagram_mensagem: nome, cidade, link da ficha, app na
-    Play, sem planos nem preços).
+    Play, sem planos nem preços). Seguidos e pulados saem da lista (padrão; "Ver também os já seguidos e pulados" = ?todos=1);
+    ao marcar, a linha some e um aviso embaixo oferece "Desfazer" por 8 s.
     (26/11) Pausado: a organização do Google Cloud bloqueia chave de conta de serviço (iam.disableServiceAccountKeyCreation).
     O cartão "🔎 Apareceram no Google" saiu dos Números enquanto não houver ligação (pedido do usuário); o código fica pronto.
     Alternativa se voltar: conectar pelo login Google do admin (OAuth com webmasters.readonly e refresh token), sem chave.
