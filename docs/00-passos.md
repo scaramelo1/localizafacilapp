@@ -633,3 +633,6 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     fila o mesmo assunto; nas lojas, qualquer convite às lojas já mandado). A contagem mostra quantos vão agora, quantos já
     receberam e quantos ficam para a próxima. Modelo do convite às lojas: em vez de "o app será lançado em breve", avisa
     que já está na Google Play (com o link). Faltam convites em Poços (447), Santa Rita (121) e Vargem (95).
+92. ✅ Comércios com Instagram (26/11, pedido do usuário): Admin > Comércios > 📸 Com Instagram (/admin/instagrams.php),
+    por cidade, com link da ficha e do Instagram, 🔁 no perfil repetido em várias fichas (rede/franquia), filtro de cidade e
+    planilha CSV. Fora o "invites" (link quebrado tirado de sites). Em 26/11: 3.035 fichas, 2.809 perfis diferentes.
