@@ -40,14 +40,19 @@ admin_inicio('Conferir alteração', $admin);
   <?= $a['dono_tel'] ? '(' . h(telefone_formatado($a['dono_tel'])) . ')' : '' ?> em <?= h(datahora_br($a['criado_em'])) ?>
   · <a href="<?= h(url_publica('busca.php?q=' . rawurlencode($p['nome']))) ?>" target="_blank" rel="noopener">ver no site</a></p>
 
-<?php if ($pago): ?>
+<?php // 26/11: quem assumiu pelo Plano Grátis (pedido sem plano) não pagou nada; antes aparecia "Plano - pago por", que confundia
+$gratis = $pago && empty($pago['plano']); ?>
+<?php if ($gratis): ?>
+  <p>Assumiu <strong>de graça</strong> (Plano Grátis, sem pagamento) · <strong><?= h($pago['nome']) ?></strong> · <?= h(telefone_formatado($pago['telefone'])) ?>
+    <?= !empty($pago['email']) ? ' · ' . h($pago['email']) : '' ?> · em <?= h(datahora_br($pago['criado_em'])) ?></p>
+<?php elseif ($pago): ?>
   <p>Plano <?= h(PLANOS_NOME[$pago['plano']] ?? '-') ?> pago por <strong><?= h($pago['nome']) ?></strong> · <?= h(telefone_formatado($pago['telefone'])) ?>
     <?= !empty($pago['email']) ? ' · ' . h($pago['email']) : '' ?> · Mercado Pago: <?= h($pago['mp_status'] ?? '-') ?></p>
 <?php endif ?>
 <?php if ($a['status'] === 'pendente' && !$ja_aprovado && !$a['liberado_por']): ?>
-  <div class="aviso erro">Primeira mudança deste dono, que entrou só pelo pagamento. Antes de aprovar telefone, WhatsApp,
+  <div class="aviso erro">Primeira mudança deste dono, que entrou <?= $gratis ? 'pelo Plano Grátis, sem ninguém conferir' : 'só pelo pagamento' ?>. Antes de aprovar telefone, WhatsApp,
     endereço ou nome, ligue para o telefone que já está no app (<?= h(telefone_formatado($p['telefone'] ?: $p['whatsapp'])) ?: 'sem telefone' ?>)
-    e confirme que é mesmo o responsável. Pagar não prova que a pessoa é dona do comércio.</div>
+    e confirme que é mesmo o responsável. <?= $gratis ? 'Assumir pelo site não prova' : 'Pagar não prova' ?> que a pessoa é dona do comércio.</div>
 <?php endif ?>
 <?php if ($a['status'] !== 'pendente'): ?>
   <div class="aviso <?= $a['status'] === 'aprovada' ? 'ok' : 'erro' ?>">
