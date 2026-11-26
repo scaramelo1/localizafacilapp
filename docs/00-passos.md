@@ -628,3 +628,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     com os pedidos ainda não vistos (abrir a página zera). Pendências mostra só o resumo e o botão. Robôs não contam mais
     (o único pedido até 25/11, Itajubá, foi o teste automático da Google Play, IP 108.177.6.29). Mudança 050 (usuario_id,
     origem, visto). Falta (usuário): bash servidor/instalar.sh para aplicar a 050.
+91. ✅ E-mails em partes (26/11, pedido do usuário: "450 por dia; 200 hoje e o resto depois, só para quem não recebeu").
+    Admin > E-mails: "Mandar para no máximo" e "Só para quem ainda não recebeu este e-mail" (pula quem já recebeu ou tem na
+    fila o mesmo assunto; nas lojas, qualquer convite às lojas já mandado). A contagem mostra quantos vão agora, quantos já
+    receberam e quantos ficam para a próxima. Modelo do convite às lojas: em vez de "o app será lançado em breve", avisa
+    que já está na Google Play (com o link). Faltam convites em Poços (447), Santa Rita (121) e Vargem (95).

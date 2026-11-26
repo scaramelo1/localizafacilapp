@@ -13,18 +13,21 @@ if (!email_pronto()) {
 }
 
 const EMAIL_MODELO = "Olá {nome},\n\n\n\nQualquer dúvida, é só responder este e-mail.\n\nEquipe Localiza Fácil";
-$f = ['publico' => 'donos', 'cidade' => '', 'um' => '', 'escolhidos' => [], 'assunto' => '', 'texto' => EMAIL_MODELO];
+$f = ['publico' => 'donos', 'cidade' => '', 'um' => '', 'escolhidos' => [], 'assunto' => '', 'texto' => EMAIL_MODELO, 'maximo' => 0, 'pular' => true];
+$ja_receberam = 0;
 $contagem = null;
 if (!e_post() && ($pre = email_valido((string)($_GET['para'] ?? '')))) $f = ['publico' => 'um', 'um' => $pre] + $f;
-// 24/11 (passo 83): modelo pronto do convite para as lojas atualizarem a ficha (Admin > E-mails > "Usar o modelo")
+// 24/11 (passo 83): modelo pronto do convite (26/11: texto avisa que o app já está na Google Play) para as lojas atualizarem a ficha (Admin > E-mails > "Usar o modelo")
 const EMAIL_MODELO_LOJAS_ASSUNTO = '{comercio} está no Localiza Fácil App: assuma e atualize a sua ficha de graça';
 const EMAIL_MODELO_LOJAS = "Olá, equipe {comercio}!
 
-O seu comércio já aparece no Localiza Fácil App (localizafacilapp.com.br), o guia de comércios e serviços da região. Todo dia, pessoas da cidade usam o guia para encontrar onde comprar, comer e resolver as coisas, e chamam direto pelo WhatsApp ou pelo telefone.
+O seu comércio já aparece no Localiza Fácil App (localizafacilapp.com.br), o guia de comércios e serviços da região, no site e no aplicativo. Todo dia, pessoas da cidade usam o guia para encontrar onde comprar, comer e resolver as coisas, e chamam direto pelo WhatsApp ou pelo telefone.
 
 Veja como está a sua ficha: {link}
 
-O nosso aplicativo será lançado em breve. Até lá, aproveite para deixar a ficha do seu comércio atualizada no site, para já receber acessos.
+E agora o Localiza Fácil App também está na Google Play: os clientes podem baixar o aplicativo no Android e achar o seu comércio ainda mais rápido, com WhatsApp, telefone e mapa a um toque. Baixe e veja como o seu comércio aparece: https://play.google.com/store/apps/details?id=br.com.fsadesigner.achafacil
+
+Por isso, vale deixar a ficha do seu comércio completa e atualizada.
 
 Assumir a ficha é de graça, e corrigir os dados também: telefone, WhatsApp, endereço e horário de funcionamento. Leva poucos minutos e você não paga nada por isso.
 
@@ -49,8 +52,22 @@ if (e_post()) {
         'escolhidos' => array_values(array_filter(array_map(fn($e) => email_valido((string)$e), (array)($_POST['escolhidos'] ?? [])))),
         'assunto' => (string)txt('assunto', 200),
         'texto' => trim(str_replace("\r", '', (string)($_POST['texto'] ?? ''))),
+        'maximo' => max(0, min(5000, (int)($_POST['maximo'] ?? 0))),
+        'pular' => !empty($_POST['pular']),
     ];
     $lista = email_destinatarios($f['publico'], in_array($f['publico'], ['donos', 'lojas'], true) && $f['cidade'] ? $f['cidade'] : null, $f['um'], $f['escolhidos']);
+    $na_escolha = count($lista);
+    // 26/11 (pedido do usuário: "450 por dia; mandar 200 hoje e o resto depois, só para quem ainda não recebeu"):
+    // pula quem já recebeu (ou tem na fila) um e-mail com o mesmo assunto; para as lojas, qualquer convite às lojas já mandado
+    if ($f['pular'] && $lista && $f['publico'] !== 'um') {
+        $ja = array_flip(array_column(linhas("SELECT DISTINCT e.para FROM emails e JOIN emails_lotes l ON l.id = e.lote_id
+            WHERE e.status IN ('enviado', 'fila') AND (l.assunto = ?" . ($f['publico'] === 'lojas' ? " OR l.publico LIKE 'Lojas com e-mail%'" : '') . ')',
+            [$f['assunto']]), 'para'));
+        $antes = count($lista);
+        $lista = array_diff_key($lista, $ja);
+        $ja_receberam = $antes - count($lista);
+    }
+    if ($f['maximo'] > 0) $lista = array_slice($lista, 0, $f['maximo'], true);
     $pronto_texto = $f['assunto'] !== '' && mb_strlen($f['texto']) >= 10 && $f['texto'] !== EMAIL_MODELO;
 
     if ($acao === 'processar') {
@@ -163,7 +180,14 @@ admin_inicio('E-mails', $admin);
     <code>{nome}</code> vira o primeiro nome da pessoa (some quando não há nome). O rodapé com "Não quero mais receber" entra sozinho.<br>
     Para <b>Lojas com e-mail no site</b>: <code>{comercio}</code> vira o nome da loja, <code>{link}</code> o endereço da ficha dela e
     <code>{planos}</code> a página para assumir a ficha / ver os planos.</p>
-  <?php if ($contagem !== null): ?><div class="aviso ok"><b><?= $contagem ?></b> pessoa(s) vão receber com essa escolha.</div><?php endif ?>
+  <label for="maximo">Mandar para no máximo</label>
+  <input id="maximo" name="maximo" type="number" min="0" max="5000" step="1" value="<?= $f['maximo'] ?: '' ?>" placeholder="Todos" style="max-width:180px">
+  <label class="caixa"><input type="checkbox" name="pular" value="1"<?= $f['pular'] ? ' checked' : '' ?>> Só para quem ainda não recebeu este e-mail
+    <span class="discreto">(mesmo assunto; nas lojas, qualquer convite às lojas já mandado)</span></label>
+  <p class="discreto">Limite do Gmail: <?= email_limite_dia() ?> por dia; já saíram <?= email_enviados_24h() ?> nas últimas 24 h.
+    Para dividir em dias, ponha o máximo e, no outro dia, mande de novo o mesmo e-mail com a caixa marcada: vai só para quem faltou.</p>
+  <?php if ($contagem !== null): ?><div class="aviso ok"><b><?= $contagem ?></b> pessoa(s) vão receber agora<?php
+    $resto = $na_escolha - $ja_receberam - $contagem; ?> (<?= $na_escolha ?> na escolha<?= $ja_receberam ? ", $ja_receberam já receberam e ficam de fora" : '' ?><?= $resto > 0 ? ", $resto ficam para a próxima vez" : '' ?>).</div><?php endif ?>
   <p>
     <button class="botao" name="acao" value="contar" formnovalidate>Ver quantos vão receber</button>
     <button class="botao" name="acao" value="teste">Mandar um teste para mim</button>
