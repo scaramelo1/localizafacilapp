@@ -636,3 +636,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
 92. ✅ Comércios com Instagram (26/11, pedido do usuário): Admin > Comércios > 📸 Com Instagram (/admin/instagrams.php),
     por cidade, com link da ficha e do Instagram, 🔁 no perfil repetido em várias fichas (rede/franquia), filtro de cidade e
     planilha CSV. Fora o "invites" (link quebrado tirado de sites). Em 26/11: 3.035 fichas, 2.809 perfis diferentes.
+93. ✅ Fila para seguir no Instagram (26/11, pedido do usuário; robô de seguir automático recusado: vai contra as regras do
+    Instagram e arrisca a conta). Admin > Comércios > ➕ Seguir no Instagram (/admin/seguir-instagram.php): um perfil por
+    vez (um por Instagram; rede com várias fichas aparece uma vez), "Abrir o Instagram" → seguir com a mão → "Já segui",
+    "Pular", "Desfazer"; filtro por cidade com progresso; aviso ao passar de 15 na última hora. Ordem: cidades na ordem
+    do guia, Destaque primeiro, depois os mais conhecidos. Progresso em /var/lib/guia-novo/instagram-seguir.json.
