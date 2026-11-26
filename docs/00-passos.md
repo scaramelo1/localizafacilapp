@@ -606,7 +606,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     opções). Admin > Números: "Apareceram em listas" volta a aparecer com o filtro Site e mostra app · site; o caminho
     "No site" começa em "apareceram em listas do site". Painel do dono e relatório já somam tudo. Páginas do cache antigo
     (até 1 h) ainda não têm a marca.
-87. 🟡 Aparições na pesquisa do Google no admin (25/11, pedido do usuário: "no Acha Fácil mostrava quantas vezes
+87. ⏸️ Aparições na pesquisa do Google no admin (25/11, pedido do usuário: "no Acha Fácil mostrava quantas vezes
     apareceu no Google, chegava a 400"). São as impressões do Search Console, puxadas pela API com conta de serviço:
     inc/google-pesquisa.php, servidor/google-pesquisa.php (cron 7h41 e 16h41), mudança 049 (google_paginas por dia e
     página, com a ficha; google_consultas). Admin > Números: cartão "🔎 Apareceram no Google" (com cliques e comparação),
@@ -644,3 +644,6 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (inc/instagram-seguir.php). Também na lista 📸 Com Instagram (pedido do usuário): sem a coluna de tipo, o @ virou o
     botão "Abrir", e cada linha tem "Já segui", "Pular" e "Desfazer" (sem recarregar; marca todas as fichas do mesmo
     perfil), contador fixo no topo e "Só os que faltam seguir". "whatsapp", "facebook" e "meta" saíram como perfil.
+    (26/11) Pausado: a organização do Google Cloud bloqueia chave de conta de serviço (iam.disableServiceAccountKeyCreation).
+    O cartão "🔎 Apareceram no Google" saiu dos Números enquanto não houver ligação (pedido do usuário); o código fica pronto.
+    Alternativa se voltar: conectar pelo login Google do admin (OAuth com webmasters.readonly e refresh token), sem chave.

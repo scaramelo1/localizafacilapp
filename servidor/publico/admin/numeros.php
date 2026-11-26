@@ -435,11 +435,9 @@ admin_inicio('Números', $admin);
   <div class="np-cartao"><span class="np-tit">🌐 Chegaram ao site</span><span class="np-num"><?= num($agora['entradas']) ?></span>
     <span class="np-exp">pessoas que entraram no site vindas de fora (Google, redes, link, digitando o endereço)</span><?= $dif('entradas') ?><?= $tendencia('entradas') ?></div>
   <?php endif ?>
-  <?php if ($tem_google): ?>
+  <?php if ($tem_google && (gp_ligado() || $g['ate'])): // 26/11 (pedido do usuário): sem a ligação com o Search Console, o cartão some ?>
   <div class="np-cartao"><span class="np-tit">🔎 Apareceram no Google</span>
-    <?php if (!gp_ligado() && !$g['ate']): ?><span class="np-num">—</span>
-      <span class="np-exp">ainda não ligado: falta a chave do Search Console (docs/search-console-api.md)</span>
-    <?php else: ?><span class="np-num"><?= num($g['imp']) ?> <small><?= num($g['cli']) ?> clique<?= $g['cli'] === 1 ? '' : 's' ?></small></span>
+    <?php if (true): ?><span class="np-num"><?= num($g['imp']) ?> <small><?= num($g['cli']) ?> clique<?= $g['cli'] === 1 ? '' : 's' ?></small></span>
       <span class="np-exp">vezes que uma página do site apareceu numa pesquisa do Google (Search Console<?= $g['ate'] ? ', dados até ' . h(data_br($g['ate'])) : '' ?>; o Google atrasa 2 a 3 dias)</span>
       <?php if ($g['antes'] !== null && $g['antes'] > 0): $dg = $g['imp'] - $g['antes']; ?><span class="np-exp"><?= $dg >= 0 ? '▲' : '▼' ?> <?= num(abs($dg)) ?> em relação ao período anterior (<?= num($g['antes']) ?>)</span><?php endif ?>
     <?php endif ?></div>
