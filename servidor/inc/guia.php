@@ -214,7 +214,8 @@ function cidade_no_google(string $cidade): bool { return in_array($cidade, cidad
 function google_ondas_arquivo(): string { return config()['dados_dir'] . '/google-ondas.json'; }
 function google_ondas_estado(): array {
     $e = is_file(google_ondas_arquivo()) ? (json_decode((string)file_get_contents(google_ondas_arquivo()), true) ?: []) : [];
-    return ['inicio' => $e['inicio'] ?? null, 'pausado_em' => $e['pausado_em'] ?? null, 'dias_pausados' => (int)($e['dias_pausados'] ?? 0)];
+    return ['inicio' => $e['inicio'] ?? null, 'pausado_em' => $e['pausado_em'] ?? null, 'dias_pausados' => (int)($e['dias_pausados'] ?? 0),
+        'cidades' => is_array($e['cidades'] ?? null) ? $e['cidades'] : []];
 }
 function google_ondas_gravar(array $e): void {
     @file_put_contents(google_ondas_arquivo(), json_encode($e, JSON_PRETTY_PRINT), LOCK_EX);
@@ -229,6 +230,27 @@ function google_onda_atual(): int {
     return 1 + intdiv(max(0, $dias), 7);
 }
 /** Total de fichas por cidade até a onda $onda: a 1ª tem GOOGLE_ONDA_INICIAL e cada uma depois soma GOOGLE_ONDA. */
+/**
+ * 30/11 (pedido do usuário, Mococa): cidade que entra depois começa na SUA 1ª onda (100 fichas), não na onda geral.
+ * google-ondas.json: "cidades": {"mococa": {"inicio": "2026-11-30", "pausados_antes": 0}}. A semana da cidade conta a
+ * partir do dia em que ela entrou; pausa geral (depois da entrada) também congela a cidade. Sem registro = onda geral.
+ */
+function google_onda_cidade(string $cidade): int {
+    $onda = google_onda_atual();
+    $e = google_ondas_estado();
+    $c = $e['cidades'][$cidade] ?? null;
+    if ($onda < 1 || !is_array($c) || empty($c['inicio'])) return $onda;
+    $fim = $e['pausado_em'] ?: hoje();
+    if ($fim < $c['inicio']) return 1;
+    $dias = (int)floor((strtotime($fim) - strtotime($c['inicio'])) / 86400) - max(0, $e['dias_pausados'] - (int)($c['pausados_antes'] ?? 0));
+    return min($onda, 1 + intdiv(max(0, $dias), 7));
+}
+/** Cidades com onda própria (entraram depois): [slug => onda]. */
+function google_ondas_cidades(): array {
+    $r = [];
+    foreach (array_keys(google_ondas_estado()['cidades']) as $c) if (isset(CIDADES[$c])) $r[$c] = google_onda_cidade($c);
+    return $r;
+}
 function google_total_onda(int $onda): int { return $onda < 1 ? 0 : GOOGLE_ONDA_INICIAL + ($onda - 1) * GOOGLE_ONDA; }
 function google_limite_por_cidade(): int { return google_total_onda(google_onda_atual()); }
 
@@ -274,14 +296,15 @@ function google_cortes(): array {
     if ($onda < 1) return $r;
     $arq = config()['dados_dir'] . '/cache/google-cortes.json';
     $c = is_file($arq) ? (json_decode((string)file_get_contents($arq), true) ?: []) : [];
-    if (($c['v'] ?? 0) === 2 && ($c['onda'] ?? 0) === $onda && ($c['quando'] ?? 0) > time() - 3600 && ($c['cidades'] ?? null) === cidades_no_google())
+    if (($c['v'] ?? 0) === 2 && ($c['onda'] ?? 0) === $onda && ($c['quando'] ?? 0) > time() - 3600 && ($c['cidades'] ?? null) === cidades_no_google()
+        && ($c['ondas_cidades'] ?? []) === google_ondas_cidades())
         return $r = $c['cortes'];
     $prio = sql_prioridade_area();
     $base = "p.status = 'ativo' AND " . SQL_TEM_CONTATO . ' AND ' . SQL_PESO_GOOGLE . ' >= ' . GOOGLE_MIN_AVALIACOES;
     foreach (cidades_no_google() as $cid) {
         $fila = array_map('intval', array_column(linhas("SELECT $prio AS g, COUNT(*) AS n FROM profissionais p WHERE p.cidade = ? AND $base GROUP BY g", [$cid]), 'n', 'g'));
         $ja = array_map('intval', array_column(linhas("SELECT $prio AS g, COUNT(*) AS n FROM profissionais p WHERE p.cidade = ? AND $base AND p.google_em IS NOT NULL GROUP BY g", [$cid]), 'n', 'g'));
-        foreach (google_dividir($onda, $fila) as $g => $n) {
+        foreach (google_dividir(google_onda_cidade($cid), $fila) as $g => $n) {
             $novas = $n - ($ja[$g] ?? 0);   // vagas que sobram depois das que já estão no Google
             if ($novas < 1) { $r[$cid][$g] = false; continue; }
             if ($novas >= ($fila[$g] ?? 0) - ($ja[$g] ?? 0)) { $r[$cid][$g] = null; continue; }
@@ -292,7 +315,7 @@ function google_cortes(): array {
         $r[$cid] ??= [];
     }
     @mkdir(dirname($arq), 0775, true);
-    @file_put_contents($arq, json_encode(['v' => 2, 'onda' => $onda, 'quando' => time(), 'cidades' => cidades_no_google(), 'cortes' => $r]), LOCK_EX);
+    @file_put_contents($arq, json_encode(['v' => 2, 'onda' => $onda, 'quando' => time(), 'cidades' => cidades_no_google(), 'ondas_cidades' => google_ondas_cidades(), 'cortes' => $r]), LOCK_EX);
     google_marcar();
     return $r;
 }

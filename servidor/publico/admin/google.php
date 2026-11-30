@@ -70,6 +70,9 @@ admin_inicio('Google por cidade', $admin);
   <?php else: ?>
     <p><strong>Onda <?= $onda_g ?></strong> (começou em <?= h(date('d/m/Y', strtotime($est_g['inicio']))) ?>): até <strong><?= google_limite_por_cidade() ?></strong> fichas por cidade
       (telefone + <?= GOOGLE_MIN_AVALIACOES ?>+ avaliações no Google, das mais conhecidas para as menos; confirmadas entram sempre). A cada semana entram mais <?= GOOGLE_ONDA ?>.</p>
+    <?php foreach (google_ondas_cidades() as $cid_o => $onda_c): ?>
+      <p class="discreto">🆕 <?= h(CIDADES[$cid_o][0]) ?> entrou em <?= h(date('d/m/Y', strtotime($est_g['cidades'][$cid_o]['inicio']))) ?> e anda na própria onda: onda <?= $onda_c ?>, até <strong><?= google_total_onda($onda_c) ?></strong> fichas.</p>
+    <?php endforeach ?>
     <form method="post"><?= campo_csrf() ?>
       <?php if ($est_g['pausado_em']): ?>
         <p class="aviso erro">⏸ Pausadas desde <?= h(date('d/m/Y', strtotime($est_g['pausado_em']))) ?>.</p>

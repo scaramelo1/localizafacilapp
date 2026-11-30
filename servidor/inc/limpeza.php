@@ -317,6 +317,7 @@ function endereco_invalido(?string $e): bool {
     // tira o tipo de rua: "R. 9, 103" (rua com número no nome) vale; senão, sobrou palavra de 3+ letras? ("Rua Dr", "R.", "38" não)
     $resto = preg_replace('/^(r|rua|av|avenida|al|alameda|pra[çc]a|p[çc]a|rod|rodovia|estr|estrada|tv|travessa|largo|via)\b[\s.:]*/iu', '', $e, 1, $tinha_tipo);
     if ($tinha_tipo && preg_match('/^[\p{L}\d]{1,4}\s*,\s*(n[º°o.]*\s*)?\d/iu', $resto)) return false;   // "R. B, 45", "Rua 2, N 13"
+    if ($tinha_tipo && preg_match('/^d[aeo]s?\s+\p{L}{2,}/iu', $resto)) return false;   // "R. da Fé, 93" (30/11, Mococa)
     if (!preg_match('/\p{L}{3,}/u', $resto)) return true;
     return (bool)preg_match('/^loja\s*\d+$/iu', $e);   // "Loja 2"
 }

@@ -662,3 +662,13 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     testes, avisos automáticos, formulário de contato e e-mails da equipe para uma pessoa só (lote de 1); os envios em
     massa esperam. Admin > Alteração: quem assumiu pelo Plano Grátis aparece como "de graça", não mais "pago por".
     Mandado à Ana Cristina (Vitale, ficha 1009, cristina.tex46@gmail.com): agradecimento + benefícios do Básico.
+96. ✅ Mococa (SP) nas ondas (30/11, pedido do usuário): 6ª cidade. Cidade e 2.609 fichas ativas copiadas do acha_facil
+    (mesmos ids, sem donos nem fotos; 2.065 com avaliações do Maps, então fica fora do CASE do SQL_PESO_GOOGLE), ordem 7.
+    Cidade nova começa na SUA 1ª onda: google_onda_cidade() em inc/guia.php lê "cidades" do google-ondas.json
+    ({"mococa": {"inicio": "2026-11-30", "pausados_antes": 0}}) e conta a semana a partir da entrada (pausa geral também
+    congela). Mococa: 100 agora, 250 em 07/12, 400 em 14/12...; as outras 5 seguem a onda geral (250 hoje). /admin/google.php
+    mostra a onda da cidade nova. Conferido no ar: /mococa/ sem noindex, sitemap-mococa-comercios.xml com 100 fichas.
+    limpar-enderecos.php: 10 endereços quebrados tirados ("Rua Dr", plus code, "94"...). "R. da Fé, 93" saía como quebrado
+    (Fé tem 2 letras): endereco_invalido() agora aceita "da/de/do + nome" e os 14 voltaram. 13 grupos de fichas repetidas
+    em Mococa para olhar em /admin/duplicadas.php. Backup: /var/lib/guia-novo/backups/antes-mococa-2026-11-30.sql.gz.
+    Falta (usuário): robô Dados pelo site (--cidade=mococa) e revisão em /admin/dados-site.php.
