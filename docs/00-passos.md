@@ -672,3 +672,6 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (Fé tem 2 letras): endereco_invalido() agora aceita "da/de/do + nome" e os 14 voltaram. 13 grupos de fichas repetidas
     em Mococa para olhar em /admin/duplicadas.php. Backup: /var/lib/guia-novo/backups/antes-mococa-2026-11-30.sql.gz.
     Falta (usuário): robô Dados pelo site (--cidade=mococa) e revisão em /admin/dados-site.php.
+    (30/11, 2º ajuste, pedido do usuário: "quero que siga as ondas igual as outras") Mococa saiu da onda própria
+    (tirada de "cidades" no google-ondas.json): segue a onda geral, 250 hoje, 400 na sexta 04/12. Conferido: 250 fichas no
+    sitemap-mococa-comercios.xml e 34 páginas de área/tipo. A função google_onda_cidade() fica, sem uso (sem registro = onda geral).
