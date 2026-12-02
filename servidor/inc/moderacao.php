@@ -104,8 +104,9 @@ function usar_link_admin_app(string $c): ?array {
 /** Cria o link secreto do painel para o dono (só o hash fica no banco). Devolve o endereço completo. */
 function liberar_acesso(int $profissional_id, ?int $pedido_id, string $nome, ?string $telefone, int $admin_id): string {
     $token = bin2hex(random_bytes(24));
-    inserir('acessos_dono', ['profissional_id' => $profissional_id, 'pedido_id' => $pedido_id, 'nome' => mb_substr($nome, 0, 120),
+    $acesso = inserir('acessos_dono', ['profissional_id' => $profissional_id, 'pedido_id' => $pedido_id, 'nome' => mb_substr($nome, 0, 120),
         'telefone' => $telefone, 'token_hash' => hash('sha256', $token), 'admin_id' => $admin_id]);
+    require_once __DIR__ . '/email.php'; boas_vindas_depois_do_acesso((int)$acesso);   // 02/12: e-mail de boas-vindas com os planos
     registrar($admin_id, 'liberou_acesso', $profissional_id, $nome);
     web_cache_limpar_ficha($profissional_id);   // a ficha deixa de mostrar "Este comércio é seu?"
     return url_publica('painel/?t=' . $token);
@@ -125,6 +126,7 @@ function acesso_pelo_pagamento(string $codigo): ?int {
         'telefone' => $pe['telefone'], 'token_hash' => hash('sha256', random_bytes(32))]);
     q("UPDATE pedidos SET status = 'feito' WHERE id = ? AND status = 'novo'", [$pe['id']]);
     registrar(null, 'acesso_pago', (int)$pe['profissional_id'], $pe['nome'] . ' (plano ' . $pe['plano'] . ')');
+    require_once __DIR__ . '/email.php'; boas_vindas_depois_do_acesso((int)$id);   // 02/12: e-mail de boas-vindas com os planos
     return $id;
 }
 
@@ -140,6 +142,7 @@ function assumir_gratis(array $prof, ?int $usuario_id, string $nome, string $tel
     $id = inserir('acessos_dono', ['profissional_id' => $prof['id'], 'pedido_id' => $pedido_id, 'nome' => mb_substr($nome, 0, 120),
         'telefone' => $telefone, 'token_hash' => hash('sha256', random_bytes(32))]);
     registrar(null, 'acesso_gratis', (int)$prof['id'], $nome);
+    require_once __DIR__ . '/email.php'; boas_vindas_depois_do_acesso((int)$id);   // 02/12: e-mail de boas-vindas com os planos
     web_cache_limpar_ficha((int)$prof['id']);   // a ficha deixa de mostrar "Este comércio é seu?" e ganha o selo
     return $id;
 }
@@ -155,6 +158,7 @@ function acesso_do_incluir(array $pe): ?int {
     $id = inserir('acessos_dono', ['profissional_id' => $pe['profissional_id'], 'pedido_id' => $pe['id'], 'nome' => mb_substr((string)$pe['nome'], 0, 120),
         'telefone' => $pe['telefone'], 'token_hash' => hash('sha256', random_bytes(32))]);
     registrar(null, 'acesso_incluir', (int)$pe['profissional_id'], $pe['nome'] . ' (incluiu o negócio)');
+    require_once __DIR__ . '/email.php'; boas_vindas_depois_do_acesso((int)$id);   // 02/12: e-mail de boas-vindas com os planos
     web_cache_limpar_ficha((int)$pe['profissional_id']);
     return $id;
 }

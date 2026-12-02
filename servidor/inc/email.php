@@ -365,3 +365,67 @@ function email_cadastrados(): array {
     return $lista;
 }
 
+
+// ---------- boas-vindas ao dono ----------
+/**
+ * 02/12 (pedido do usuário, texto aprovado por ele): boas-vindas automática quando o dono ganha acesso à ficha (Plano
+ * Grátis, pagamento, equipe liberou ou incluiu o negócio). Explica os planos SEM valores ("para não afastar as
+ * pessoas"; preço só na página de planos). Uma vez por e-mail e comércio. Devolve o id na fila ou null.
+ */
+const EMAIL_BOAS_VINDAS_ASSUNTO = 'Bem-vindo ao Localiza Fácil App, %s!';
+function email_boas_vindas_dono(int $acesso_id): ?int {
+    try {
+        $m = email_boas_vindas_montar($acesso_id);
+        if (!$m) return null;
+        [$para, $nome, $assunto, $texto, $pid] = $m;
+        if (valor("SELECT 1 FROM emails WHERE para = ? AND assunto = ? AND status IN ('fila', 'enviado') LIMIT 1", [$para, mb_substr($assunto, 0, 200)])) return null;
+        $id = email_enfileirar($para, $nome, $assunto, $texto, 'aviso');
+        if ($id && function_exists('registrar')) registrar(null, 'email_boas_vindas', $pid, $para);
+        return $id;
+    } catch (Throwable $e) {
+        error_log('localiza-facil boas-vindas: ' . $e->getMessage());
+        return null;
+    }
+}
+/** [para, nome, assunto, texto, id da ficha] do e-mail de boas-vindas, ou null (acesso cortado ou sem e-mail). */
+function email_boas_vindas_montar(int $acesso_id): ?array {
+        $a = linha('SELECT a.pedido_id, a.ativo, p.id, p.nome, p.cidade, p.plano, p.importado, p.basico_pago_em, p.assinatura, p.assinatura_ate
+            FROM acessos_dono a JOIN profissionais p ON p.id = a.profissional_id WHERE a.id = ?', [$acesso_id]);
+        if (!$a || !(int)$a['ativo']) return null;
+        [$para, $nome] = email_do_pedido($a['pedido_id'] ? (int)$a['pedido_id'] : null);
+        if (!$para) return null;
+        $comercio = nome_curto((string)$a['nome']);
+        $assunto = sprintf(EMAIL_BOAS_VINDAS_ASSUNTO, $comercio);
+        $em_dia = $a['assinatura'] === 'cortesia' || (in_array($a['assinatura'], ['ativa', 'cancelada'], true) && $a['assinatura_ate'] >= date('Y-m-d'));
+        $seu = in_array($a['plano'], PLANOS_DESTAQUE, true) && $em_dia ? $a['plano'] : (ficha_paga($a) ? 'basico' : 'gratis');
+        $marca = fn(string $pl) => $pl === $seu ? ($pl === 'gratis' ? ' (o que você já tem)' : ' (o seu plano)') : '';
+        $texto = "Olá {nome},
+
+Seja bem-vindo ao Localiza Fácil App! Agora a ficha de $comercio é sua. Você pode corrigir telefone, WhatsApp, endereço e horário sempre que precisar, de graça. Toda mudança passa por uma conferência rápida da equipe antes de aparecer, para ninguém trocar os dados do seu comércio.
+
+Veja a sua ficha: " . url_publica(caminho_ficha((int)$a['id'], (string)$a['nome'], (string)$a['cidade'])) . "
+Entre no seu painel: " . url_publica('painel/') . "
+
+Quer aparecer mais? Conheça os planos:
+
+• Grátis" . $marca('gratis') . ": corrigir nome, telefone, WhatsApp, endereço, horário e site, com o selo \"Dados confirmados pelo dono\".
+
+• Básico (" . ($seu === 'basico' ? 'o seu plano; ' : '') . "pagamento único, vale para sempre): tudo do Grátis, mais logo e 2 fotos, descrição e lista do que você vende ou faz, Instagram, \"atende em casa / faz entrega\" e quantas pessoas abriram a sua ficha no mês.
+
+• Destaque" . $marca('destaque') . ": tudo do Básico, mais até 10 fotos, selo \"Verificado pelo Localiza Fácil\", lugar em \"Em destaque\" no topo da tela inicial e na frente dos outros na sua área e na busca. Também tem cardápio ou catálogo com preços e fotos, resposta às avaliações dos clientes e o número de pessoas que chamaram no WhatsApp.
+
+• Destaque + Site" . $marca('site') . ": tudo do Destaque e um site só seu, feito pela nossa equipe, com domínio incluso.
+
+Para conhecer os planos: " . url_publica('planos.php?id=' . (int)$a['id']) . "
+
+O Localiza Fácil App também está na Google Play: https://play.google.com/store/apps/details?id=br.com.fsadesigner.achafacil
+
+Qualquer dúvida, é só responder este e-mail.
+
+Equipe Localiza Fácil App";
+        return [$para, $nome, $assunto, $texto, (int)$a['id']];
+}
+/** Chamada logo depois de criar um acesso de dono (inc/moderacao.php). Nunca atrapalha quem chamou. */
+function boas_vindas_depois_do_acesso(int $acesso_id): void {
+    try { email_boas_vindas_dono($acesso_id); } catch (Throwable) {}
+}

@@ -675,3 +675,10 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (30/11, 2º ajuste, pedido do usuário: "quero que siga as ondas igual as outras") Mococa saiu da onda própria
     (tirada de "cidades" no google-ondas.json): segue a onda geral, 250 hoje, 400 na sexta 04/12. Conferido: 250 fichas no
     sitemap-mococa-comercios.xml e 34 páginas de área/tipo. A função google_onda_cidade() fica, sem uso (sem registro = onda geral).
+97. ✅ E-mail de boas-vindas ao dono (02/12, pedido do usuário; texto aprovado por ele, SEM valores: "retirar valores
+    para não afastar as pessoas"). inc/email.php: email_boas_vindas_montar()/email_boas_vindas_dono(): sai sozinho
+    (tipo aviso) quando o dono ganha acesso à ficha (Plano Grátis, pagamento, equipe liberou, incluiu o negócio;
+    boas_vindas_depois_do_acesso() nos 4 inserir('acessos_dono') de inc/moderacao.php). Explica Grátis, Básico
+    (pagamento único), Destaque e Destaque + Site, marca "(o seu plano)" / "(o que você já tem)", links da ficha, do
+    painel, dos planos da ficha e da Play. Uma vez por e-mail e comércio (mesmo assunto na fila/enviado = não repete).
+    Mandado em 02/12 aos 8 donos com acesso ativo (Spani e Arte Tintas com acesso cortado ficaram fora).
