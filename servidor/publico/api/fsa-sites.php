@@ -3,6 +3,7 @@
 // para criar o site e o painel de contatos de quem assina o Destaque. SÓ LEITURA: nada aqui muda o banco do Localiza.
 // Acesso: cabeçalho X-Chave igual ao arquivo /etc/fsa-sites/chave-interna (criado pelo instalar.sh do FSA Sites).
 //   ?acao=destaques          → comércios com Destaque (ou Destaque + Site) em dia
+//   ?acao=basicos            → comércios com o Básico pago (e sem Destaque em dia)
 //   ?acao=buscar&q=texto     → até 20 comércios pelo nome
 //   ?acao=ficha&id=N         → todos os dados de um comércio (com endereços das fotos)
 //   ?acao=cliques&ids=1,2,3  → cliques no WhatsApp/ligar/perfil no mês, por comércio (para o painel do dono)
@@ -18,7 +19,7 @@ if (strlen($chave) < 32 || !hash_equals($chave, (string)($_SERVER['HTTP_X_CHAVE'
 function fsa_resumo(array $p): array {
     return ['id' => (int)$p['id'], 'nome' => $p['nome'], 'cidade' => nome_cidade((string)$p['cidade']), 'categoria' => $p['categoria'] ?? '',
         'tipo' => $p['tipo'], 'plano' => $p['plano'], 'destaque_em_dia' => (bool)$p['destaque_pago'], 'assinatura' => $p['assinatura'],
-        'assinatura_ate' => $p['assinatura_ate'], 'email' => $p['email'] ?: ($p['email_pedido'] ?: $p['email_contato']), 'whatsapp' => $p['whatsapp'], 'telefone' => $p['telefone'],
+        'assinatura_ate' => $p['assinatura_ate'], 'basico_pago' => $p['basico_pago_em'] !== null, 'email' => $p['email'] ?: ($p['email_pedido'] ?: $p['email_contato']), 'whatsapp' => $p['whatsapp'], 'telefone' => $p['telefone'],
         'ficha' => 'https://localizafacilapp.com.br' . url_ficha($p)];
 }
 $base_sql = 'SELECT p.*, ' . SQL_DESTAQUE . ' AS destaque_pago, c.nome AS categoria,
@@ -27,6 +28,8 @@ $base_sql = 'SELECT p.*, ' . SQL_DESTAQUE . ' AS destaque_pago, c.nome AS catego
 switch ((string)($_GET['acao'] ?? '')) {
     case 'destaques':
         responder(['comercios' => array_map('fsa_resumo', linhas("$base_sql WHERE p.status = 'ativo' AND " . SQL_DESTAQUE . ' ORDER BY p.nome'))]);
+    case 'basicos':
+        responder(['comercios' => array_map('fsa_resumo', linhas("$base_sql WHERE p.status = 'ativo' AND p.basico_pago_em IS NOT NULL AND NOT " . SQL_DESTAQUE . ' ORDER BY p.nome'))]);
     case 'buscar':
         $t = trim((string)($_GET['q'] ?? ''));
         if (mb_strlen($t) < 3) erro('Digite pelo menos 3 letras.');
