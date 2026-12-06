@@ -414,9 +414,9 @@ Quer aparecer mais? Conheça os planos:
 
 • Destaque" . $marca('destaque') . ": tudo do Básico, mais até 10 fotos, selo \"Verificado pelo Localiza Fácil\", lugar em \"Em destaque\" no topo da tela inicial e na frente dos outros na sua área e na busca. Também tem cardápio ou catálogo com preços e fotos, resposta às avaliações dos clientes e o número de pessoas que chamaram no WhatsApp. E ganha um site grátis do seu negócio, com formulário de contato, pela nossa parceira FSA Designers.
 
-• Destaque + Site" . $marca('site') . ": tudo do Destaque e um site completo só seu, feito pela equipe da FSA Designers, nossa parceira, com domínio incluso.
+" . (plano_site_pronto() || $seu === 'site' ? "• Destaque + Site" . $marca('site') . ": tudo do Destaque e um site completo só seu, feito pela equipe da FSA Designers, nossa parceira, com domínio incluso.
 
-Para conhecer os planos: " . url_publica('planos.php?id=' . (int)$a['id']) . "
+" : '') . "Para conhecer os planos: " . url_publica('planos.php?id=' . (int)$a['id']) . "
 
 O Localiza Fácil App também está na Google Play: https://play.google.com/store/apps/details?id=br.com.fsadesigner.achafacil
 

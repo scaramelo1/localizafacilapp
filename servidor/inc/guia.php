@@ -92,7 +92,11 @@ const PLANOS_NOME = ['basico' => 'Básico', 'destaque' => 'Destaque', 'site' => 
 const PLANOS_DESTAQUE = ['destaque', 'site'];   // planos que dão os recursos do Destaque
 function plano_unico(string $plano): bool { return $plano === 'basico'; }
 /** A mudança 018 (plano Destaque + Site no banco) já foi aplicada? Antes dela o plano não aparece no site. */
+// 06/12/2026 (pedido do usuário): Destaque + Site RETIRADO da venda (o site agora é com o FSA Sites). Para voltar, apagar
+// a linha do return false. Quem já tivesse o plano 'site' continuaria com os recursos do Destaque (PLANOS_DESTAQUE).
+const PLANO_SITE_A_VENDA = false;
 function plano_site_pronto(): bool {
+    if (!PLANO_SITE_A_VENDA) return false;
     static $ok = null;
     return $ok ??= (bool)valor("SELECT 1 FROM migracoes WHERE nome = '018-plano-site.sql'");
 }
