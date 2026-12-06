@@ -226,9 +226,9 @@ pagina_inicio('Localiza Fácil App: o comércio da sua cidade no seu celular',
         </form>
         <div class="planos">
           <div class="plano"><h3>Grátis <span class="preco">R$ 0</span></h3><p>Assuma a sua ficha com a conta Google e corrija nome, telefone, WhatsApp, endereço, site e horário. Selo "Dados confirmados pelo dono".</p></div>
-          <div class="plano"><h3>Básico <span class="preco"><?= h(preco_plano('basico')) ?> uma vez só</span></h3><p>Tudo do Grátis e mais logo, 2 fotos, descrição, o que você vende ou faz, Instagram, "atende em casa / entrega" e quantas pessoas viram sua ficha. Sem mensalidade.</p></div>
-          <div class="plano destaque"><h3>Destaque <span class="preco"><?= h(preco_plano('destaque')) ?>/mês</span></h3><p>Tudo do Básico, até 10 fotos, selo de verificado, responder as avaliações, números completos da sua página e aparecer no topo da tela inicial e da sua área.</p></div>
-          <?php if (plano_site_pronto()): ?><div class="plano destaque"><h3>Destaque + Site <span class="preco"><?= h(preco_plano('site')) ?>/mês</span></h3><p>Tudo do Destaque e um site próprio do seu negócio, feito pela equipe do Localiza Fácil, com domínio incluso.</p></div><?php endif ?>
+          <div class="plano"><h3>Básico <span class="preco"><?= h(preco_plano('basico')) ?> uma vez só</span></h3><p>Tudo do Grátis e mais logo, 2 fotos, descrição, o que você vende ou faz, Instagram, "atende em casa / entrega", quantas pessoas viram sua ficha e mensagens dos clientes direto no seu celular. Sem mensalidade.</p></div>
+          <div class="plano destaque"><h3>Destaque <span class="preco"><?= h(preco_plano('destaque')) ?>/mês</span></h3><p>Tudo do Básico, até 10 fotos, selo de verificado, responder as avaliações, números completos da sua página, aparecer no topo da tela inicial e da sua área e um site grátis com formulário de contato.</p></div>
+          <?php if (plano_site_pronto()): ?><div class="plano destaque"><h3>Destaque + Site <span class="preco"><?= h(preco_plano('site')) ?>/mês</span></h3><p>Tudo do Destaque e um site completo do seu negócio, feito pela equipe da FSA Designers, nossa parceira, com domínio incluso.</p></div><?php endif ?>
         </div>
         <p style="margin:16px 0 0"><a class="botao" href="<?= $base ?>/planos.php">Conferir os planos</a></p>
       </div>

@@ -26,6 +26,8 @@ $planos = [
         'Instagram e "atende em casa / faz entrega" na sua página',
         'Ver quantas pessoas abriram a sua ficha no mês',
         'Relatório do mês no celular, todo dia 1',
+        'Receber mensagens dos clientes pela sua ficha, com aviso no celular e no e-mail (parceria FSA Designers)',
+        'Painel com todos os contatos recebidos, organizados',
     ]],
     'destaque' => ['Destaque', 'Tudo do Básico e mais visibilidade', [
         'Tudo o que tem no Básico',
@@ -39,11 +41,13 @@ $planos = [
         'Cardápio ou catálogo na sua página (com preços e fotos), numa aba própria',
         'Lanchonetes, mercados e adegas: o cliente monta o pedido com vários itens e manda tudo de uma vez no seu WhatsApp',
         'Seus itens aparecem quando alguém procura por eles na busca',
+        'Site grátis do seu negócio, montado por você no FSA Sites, com formulário de contato (parceria FSA Designers)',
         'Pode colocar Ofertas da semana na ficha e na página da cidade (' . oferta_preco_texto() . ' por oferta, até ' . OFERTA_MAX_DIAS . ' dias)',
     ]],
-    'site' => ['Destaque + Site', 'O Destaque e um site só seu, feito por nós', [
+    'site' => ['Destaque + Site', 'O Destaque e um site completo, feito para você', [
         'Tudo o que tem no Destaque',
-        'Site próprio do seu negócio (landing page) feito pela equipe do Localiza Fácil',
+        'Site completo do seu negócio (até 8 páginas) feito pela equipe da FSA Designers, nossa parceira',
+        'Formulário de contato no site, com os pedidos no mesmo painel da sua ficha',
         'Domínio incluso (ex.: seunegocio.com.br), registro e renovação por nossa conta',
         'Botões de WhatsApp, mapa e horário no site, ligado à sua página no app',
         'Mudanças de texto e fotos do site quando você precisar',

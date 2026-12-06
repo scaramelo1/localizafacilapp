@@ -186,7 +186,7 @@ for ($i = 0; $i < 4; $i++) { $t = strtotime(date('Y-m-01') . " -$i month"); $mes
     </div>
     </div>
     <div class="chamada-site">
-      <?php if (plano_site_pronto()): ?><p style="margin:.4em 0 0">Quer também um site próprio com domínio? <strong>Destaque + Site (<?= h(preco_plano_texto('site')) ?>)</strong>: tudo do Destaque e uma página do seu negócio feita pela equipe do Localiza Fácil.</p><?php endif ?>
+      <?php if (plano_site_pronto()): ?><p style="margin:.4em 0 0">Quer também um site próprio com domínio? <strong>Destaque + Site (<?= h(preco_plano_texto('site')) ?>)</strong>: tudo do Destaque e um site completo do seu negócio feito pela equipe da FSA Designers, nossa parceira.</p><?php endif ?>
     </div>
     <?php endif ?>
 
