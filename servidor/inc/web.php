@@ -741,6 +741,9 @@ function web_pagina_ficha(array $p): void {
       </div>
 
       <?php if ($oferta = oferta_no_ar((int)$p['id'])) echo oferta_quadro_ficha($oferta);   // 19/11: Oferta da semana (só Destaque) ?>
+      <?php // 06/12: comércio ativado no FSA Sites recebe mensagens pela ficha (vão para o painel do dono lá)
+        require_once __DIR__ . '/fsa-sites.php';
+        if (fsa_recebe_contatos((int)$p['id'])) echo fsa_form_ficha($p); ?>
 
 
       <?php if ($fotos): ?>
