@@ -8,7 +8,7 @@ pagina_inicio('Termos de uso | Localiza Fácil App', 'Regras de uso do app Local
 ?>
 <main class="documento">
   <h1>Termos de uso</h1>
-  <p class="atualizado">Última atualização: 22 de novembro de 2026</p>
+  <p class="atualizado">Última atualização: 6 de dezembro de 2026</p>
 
   <div class="quadro">
     <strong>Resumo:</strong> o Localiza Fácil é uma vitrine de profissionais e comércios de <?= h(texto_cidades()) ?>.
@@ -60,8 +60,7 @@ pagina_inicio('Termos de uso | Localiza Fácil App', 'Regras de uso do app Local
     O plano Destaque permite até 10 fotos; com o Destaque vencido, a página volta a mostrar só as 2 primeiras.
     Fichas do Grátis e do Básico podem mostrar anúncios do Google; fichas do Destaque, não.
     O plano Destaque é uma assinatura mensal no cartão, pelo Mercado Pago, que pode ser cancelada a qualquer momento e vale até
-    o fim do mês já pago. O plano Destaque + Site é uma assinatura mensal do mesmo jeito, com tudo do Destaque e um site
-    próprio (landing page) feito pela equipe do Localiza Fácil, com domínio incluso; o site e o domínio ficam no ar enquanto a assinatura estiver em dia. Com o Destaque em atraso ou cancelado, a página perde os recursos do Destaque; se o Básico foi pago,
+    o fim do mês já pago. Com o Destaque em atraso ou cancelado, a página perde os recursos do Destaque; se o Básico foi pago,
     continua no app com o Básico, e se não foi, sai do ar até a regularização.</li>
     <li>A ordem em que os profissionais aparecem muda todos os dias. Quem assina o plano Destaque aparece também no carrossel
     do topo da tela inicial. Avaliações não podem ser compradas, trocadas nem apagadas a pedido.</li>
