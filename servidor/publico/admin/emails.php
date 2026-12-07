@@ -41,6 +41,49 @@ Equipe Localiza Fácil App";
 if (!e_post() && ($_GET['modelo'] ?? '') === 'lojas') {
     $f = ['publico' => 'lojas', 'assunto' => EMAIL_MODELO_LOJAS_ASSUNTO, 'texto' => EMAIL_MODELO_LOJAS] + $f;
 }
+// 07/12 (pedido do usuário; texto aprovado por ele, SEM valores): benefícios dos planos + parceria FSA Designers
+const EMAIL_MODELO_PLANOS_ASSUNTO = '{comercio}: veja o que o Localiza Fácil App pode fazer pelo seu negócio';
+const EMAIL_MODELO_PLANOS = "Olá, equipe {comercio}!
+
+O seu comércio já aparece no Localiza Fácil App, o guia de comércios e serviços da região, no site e no aplicativo da Google Play. Veja como está a sua página: {link}
+
+Agora, em parceria com a FSA Designers, a sua página pode fazer muito mais do que mostrar o telefone. Veja o que cada plano oferece:
+
+GRÁTIS: para começar
+• Assumir a sua página com a conta Google
+• Corrigir telefone, WhatsApp, endereço, site e horário de funcionamento
+• Selo \"Dados confirmados pelo dono\", que passa mais confiança para quem procura
+
+BÁSICO: sua página completa, sem mensalidade
+• Logo, fotos, descrição e a lista do que você vende ou faz
+• Instagram, Facebook e \"atende em casa / faz entrega\"
+• Quantas pessoas viram a sua página no mês
+• Botão \"Mensagem\": o cliente escreve pela sua página e o recado chega no seu celular, com nome e telefone para você retornar
+
+DESTAQUE: para ser encontrado primeiro
+• Seu comércio no topo da tela inicial e na frente dos outros na sua área e na busca
+• Até 10 fotos, selo \"Verificado pelo Localiza Fácil\" e sem anúncios na sua página
+• Cardápio ou catálogo com preços e fotos, e o cliente monta o pedido e manda direto no seu WhatsApp
+• Responder as avaliações dos clientes e ver os números completos da sua página
+• Um site grátis do seu negócio, que você cria em 1 minuto, já pronto com os dados e as fotos da sua página
+• Com o atendimento automático ligado, um chat com inteligência artificial responde os clientes 24 horas, inclusive à noite e nos fins de semana
+
+E para quem quer ir além (FSA Designers)
+• Site completo com domínio próprio (seunegocio.com.br)
+• Pedido de avaliação no Google e no Localiza para cada cliente atendido: mais estrelas, mais clientes
+• Lembretes para o cliente voltar depois de 30, 90, 180 e 365 dias
+
+Assumir a página e corrigir os dados é de graça e leva poucos minutos. Conheça os planos e assuma a sua página: {planos}
+
+Este e-mail foi enviado porque o e-mail do seu comércio está no site da própria empresa. Se não quiser receber mais, é só clicar em \"Não quero mais receber\", no fim desta mensagem.
+
+Qualquer dúvida, é só responder este e-mail.
+
+Equipe Localiza Fácil App
+em parceria com a FSA Designers";
+if (!e_post() && ($_GET['modelo'] ?? '') === 'planos') {
+    $f = ['publico' => 'lojas', 'assunto' => EMAIL_MODELO_PLANOS_ASSUNTO, 'texto' => EMAIL_MODELO_PLANOS] + $f;
+}
 
 if (e_post()) {
     exigir_post();
@@ -61,7 +104,7 @@ if (e_post()) {
     // pula quem já recebeu (ou tem na fila) um e-mail com o mesmo assunto; para as lojas, qualquer convite às lojas já mandado
     if ($f['pular'] && $lista && $f['publico'] !== 'um') {
         $ja = array_flip(array_column(linhas("SELECT DISTINCT e.para FROM emails e JOIN emails_lotes l ON l.id = e.lote_id
-            WHERE e.status IN ('enviado', 'fila') AND (l.assunto = ?" . ($f['publico'] === 'lojas' ? " OR l.publico LIKE 'Lojas com e-mail%'" : '') . ')',
+            WHERE e.status IN ('enviado', 'fila') AND (l.assunto = ?" . ($f['publico'] === 'lojas' && $f['assunto'] !== EMAIL_MODELO_PLANOS_ASSUNTO ? " OR l.publico LIKE 'Lojas com e-mail%'" : '')   /* 07/12: o e-mail dos planos vai também para quem já recebeu o convite */ . ')',
             [$f['assunto']]), 'para'));
         $antes = count($lista);
         $lista = array_diff_key($lista, $ja);
@@ -152,7 +195,8 @@ admin_inicio('E-mails', $admin);
   <?php endif ?></p>
 
 <h2>Escrever</h2>
-<p class="discreto">Modelo pronto: <a href="?modelo=lojas">📨 Convite para as lojas atualizarem a ficha</a> (já escolhe "Lojas com e-mail no site").
+<p class="discreto">Modelo pronto: <a href="?modelo=lojas">📨 Convite para as lojas atualizarem a ficha</a> (já escolhe "Lojas com e-mail no site")
+  · <a href="?modelo=planos">⭐ Benefícios dos planos (parceria FSA)</a>.
   Mande um teste para você antes e, para não travar o Gmail, uma cidade por dia, começando pela menor.</p>
 <form method="post" id="form-email">
   <?= campo_csrf() ?>
