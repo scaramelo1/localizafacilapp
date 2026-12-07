@@ -46,6 +46,8 @@ switch ((string)($_GET['acao'] ?? '')) {
             'horario' => $p['horario'], 'horarios' => json_decode((string)$p['horarios'], true),
             'logo' => foto_url($p['foto']), 'fotos' => array_values(array_filter(array_map('foto_url', is_array($fotos) ? $fotos : []))),
             'nota' => $p['nota_media'] !== null ? (float)$p['nota_media'] : null, 'avaliacoes' => (int)$p['total_avaliacoes'],
+            // 07/12: código do lugar no Google (vem do link do mapa) para o FSA Sites montar o link de avaliação do Google
+            'google_place_id' => preg_match('/[?&]query_place_id=([A-Za-z0-9_-]{10,})/', (string)$p['mapa'], $m) ? $m[1] : null,
         ]]);
     case 'cliques':
         $ids = array_slice(array_filter(array_map('intval', explode(',', (string)($_GET['ids'] ?? '')))), 0, 500);
