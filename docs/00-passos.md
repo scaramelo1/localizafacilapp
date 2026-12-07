@@ -691,3 +691,6 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     do site dele; app: src/componentes/ChatIA.tsx → fsadesigners.com.br/s/chat.php); Básico (ou Destaque sem atendente) = mensagem;
     Grátis = nada (também barrado em api/recado-fsa.php). API do app: chatModo/chatSite.
     ⬜ usuário: gerar e enviar a 1.20.0 (versionCode 20) para a Play e testar.
+99. 🟡 E-mail "Benefícios dos planos (parceria FSA)" para as lojas com e-mail (07/12, texto aprovado pelo usuário, SEM valores):
+    modelo pronto em Admin > E-mails (?modelo=planos). "Pular quem já recebeu" só pula quem já recebeu ESTE e-mail (o convite
+    antigo não conta). ⬜ usuário: mandar um teste para si e depois enviar (~450 por dia; 1.136 lojas = 3 dias).
