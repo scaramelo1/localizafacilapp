@@ -31,4 +31,7 @@ $r['perto'] = $perto ? [
         'onde' => $perto['modo'] === 'perto' ? web_distancia_txt((float)$x['distancia']) : 'nº ' . (int)$x['numero'],
     ], $perto['itens']),
 ] : null;
+// 07/12: comércio ativado no FSA Sites recebe mensagens pelo chat da ficha (app 1.20.0+: botão Mensagem + balão)
+require_once __DIR__ . '/../../inc/fsa-sites.php';
+$r['recebeMensagens'] = fsa_recebe_contatos((int)$p['id']);
 responder(['profissional' => $r]);

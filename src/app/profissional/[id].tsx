@@ -7,6 +7,7 @@ import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } 
 import { chamar, ORIGENS, reais, registrarContato, type Oferta, type Origem, type Profissional } from '../../api/cliente';
 import { Cabecalho } from '../../componentes/Cabecalho';
 import { CapaComercio } from '../../componentes/CapaComercio';
+import { BalaoMensagem, ChatComercio } from '../../componentes/ChatComercio';
 import { Catalogo } from '../../componentes/Catalogo';
 import { BarraPedido } from '../../componentes/Pedido';
 import { Horarios } from '../../componentes/Horarios';
@@ -40,6 +41,7 @@ export default function TelaProfissional() {
   // 19/11 (passo 107): convite "Como foi?" (veio do aviso de amanhã ou tocou em WhatsApp/Ligar há 2+ horas)
   const [convite, setConvite] = useState(() => avaliarParam === '1' || deveConvidar(Number(id)));
   const [aba, setAba] = useState<'info' | 'catalogo'>('info');   // 22/11 (passo 45)
+  const [chat, setChat] = useState(false);   // 07/12: mensagem para o comercio ativado no FSA Sites
   // volta da tela de avaliar: atualiza as avaliações (a primeira vez já carregou acima)
   const primeira = useRef(true);
   useFocusEffect(
@@ -69,7 +71,7 @@ export default function TelaProfissional() {
 
   return (
     <View style={{ flex: 1 }}>
-    <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: p.recebeMensagens ? 110 : 48 }}>
       <Cabecalho voltar />
       {/* capa: carrossel com as fotos do comércio e o logo num círculo por cima (sem fotos, a cor da área) */}
       <CapaComercio fotos={p.fotos ?? []} logo={p.foto} icone={p.icone} cor={p.cor} nome={p.nome} />
@@ -104,6 +106,9 @@ export default function TelaProfissional() {
           {p.mapa && <Botao titulo="Como chegar" icone="navigation-variant" tipo="amarelo" onPress={() => abrir('mapa', p.mapa!)} estilo={{ flex: 1, paddingHorizontal: 8 }} />}
           <Botao titulo="Compartilhar" icone="share-variant-outline" tipo="contorno" onPress={compartilhar} estilo={{ flex: 1, paddingHorizontal: 8 }} />
         </View>
+        {p.recebeMensagens ? (
+          <Botao titulo="Mandar mensagem" icone="message-text-outline" tipo="contorno" onPress={() => setChat(true)} estilo={{ marginTop: 10 }} />
+        ) : null}
 
         {p.whatsapp && (
           <Pressable accessibilityRole="button" onPress={() => abrir('whatsapp', p.whatsapp!)} style={({ pressed }) => [estilos.whats, pressed && { opacity: 0.88 }]}>
@@ -330,6 +335,13 @@ export default function TelaProfissional() {
     </ScrollView>
     {/* 22/11 (passo 49): barra "Ver pedido" (so com itens desta loja no pedido) */}
     {p.catalogo?.carrinho ? <BarraPedido pid={p.id} /> : null}
+    {p.recebeMensagens ? (
+      <>
+        {/* com a barra "Ver pedido" no rodape, fica so o botao "Mandar mensagem" (nao sobrepor) */}
+        {!p.catalogo?.carrinho ? <BalaoMensagem aoAbrir={() => setChat(true)} /> : null}
+        <ChatComercio id={p.id} nome={p.nome} aberto={chat} aoFechar={() => setChat(false)} />
+      </>
+    ) : null}
     </View>
   );
 }

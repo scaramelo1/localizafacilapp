@@ -682,3 +682,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (pagamento único), Destaque e Destaque + Site, marca "(o seu plano)" / "(o que você já tem)", links da ficha, do
     painel, dos planos da ficha e da Play. Uma vez por e-mail e comércio (mesmo assunto na fila/enviado = não repete).
     Mandado em 02/12 aos 8 donos com acesso ativo (Spani e Arte Tintas com acesso cortado ficaram fora).
+98. 🟡 Mensagem para o comércio no estilo chat (07/12, pedido do usuário: o quadro grande poluía a ficha). Só comércios
+    ativados no FSA Sites (fsa_recebe_contatos). Site: ✅ balão no canto + botão "💬 Mensagem" na fila do WhatsApp/Ligar,
+    janelinha de chat (inc/fsa-sites.php fsa_form_ficha); envio igual (api/recado-fsa.php → painel do dono no FSA Sites).
+    App: ✅ código pronto (src/componentes/ChatComercio.tsx, botão "Mandar mensagem" + balão; API profissional.php devolve
+    recebeMensagens); versão 1.20.0 no app.json. ⬜ usuário: gerar e enviar a 1.20.0 (versionCode 20) para a Play e testar.
