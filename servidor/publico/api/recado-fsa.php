@@ -8,8 +8,8 @@ $c = corpo();
 $id = (int)($c['id'] ?? 0);
 if (trim((string)($c['site_web'] ?? '')) !== '') responder(['ok' => true]);   // robô: finge que deu certo
 if ((int)($c['t'] ?? 0) < 3000) erro('Enviado rápido demais. Confira os dados e tente de novo.');
-$p = $id ? linha('SELECT id, nome, cidade FROM profissionais WHERE id = ?', [$id]) : null;
-if (!$p || !fsa_recebe_contatos($id)) erro('Este comércio não recebe mensagens por aqui. Use o WhatsApp ou o telefone.');
+$p = $id ? linha('SELECT * FROM profissionais WHERE id = ?', [$id]) : null;
+if (!$p || !fsa_modo_ficha($p))   // 07/12: Grátis não recebe erro('Este comércio não recebe mensagens por aqui. Use o WhatsApp ou o telefone.');
 $r = fsa_chamar('POST', ['ficha' => $id, 'nome' => campo('nome', 120), 'telefone' => campo('telefone', 20), 'email' => campo('email', 190),
     'mensagem' => campo('mensagem', 2000), 'consentimento' => !empty($c['consentimento']), 'ip' => ip(), 'pagina' => 'localizafacilapp.com.br' . url_ficha($p)]);
 if (!$r) erro('Não deu para enviar agora. Tente de novo em instantes ou use o WhatsApp.', 503);

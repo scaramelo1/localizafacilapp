@@ -714,7 +714,7 @@ function web_pagina_ficha(array $p): void {
         <?php if ($p['telefone']): ?><a class="botao" href="tel:<?= h(telefone_discar($p['telefone'])) ?>" data-contato="ligar" rel="nofollow">Ligar <?= h($c['telefoneFormatado']) ?><?= telefone_central($p['telefone']) ? ' (central)' : '' ?></a><?php endif ?>
         <?php if ($c['mapa']): ?><a class="botao contorno" href="<?= h($c['mapa']) ?>" data-contato="mapa" rel="nofollow noopener" target="_blank">Como chegar</a><?php endif ?>
         <?php require_once __DIR__ . '/fsa-sites.php';   // 07/12: botão "Mensagem" (abre o chat do comércio ativado no FSA Sites)
-          if ($fsa_msg = fsa_recebe_contatos((int)$p['id'])): ?><button type="button" class="botao contorno" data-fsa-abrir>💬 Mensagem</button><?php endif ?>
+          if ($fsa_msg = fsa_modo_ficha($p)): // Destaque = chat com IA; Básico = mensagem; Grátis = nada ?><button type="button" class="botao contorno" data-fsa-abrir>💬 Mensagem</button><?php endif ?>
         <?php if ($c['instagram']): ?><a class="botao contorno" href="<?= h($c['instagram']) ?>" data-contato="instagram" rel="nofollow noopener" target="_blank">Instagram</a><?php endif ?>
         <?php if (!empty($c['facebook'])): // 23/11 (passo 70) ?><a class="botao contorno" href="<?= h($c['facebook']) ?>" data-contato="facebook" rel="nofollow noopener" target="_blank">Facebook</a><?php endif ?>
         <?php // 22/11 (passo 41): pedir pelo iFood / 99Food (abre o app se estiver instalado; senão o site) ?>

@@ -25,21 +25,47 @@ function fsa_chamar(string $metodo, ?array $corpo = null): ?array {
     return is_array($j) ? $j + ['_status' => $st] : null;
 }
 
-/** Fichas que recebem mensagens pelo FSA Sites (ids). */
-function fsa_fichas(): array {
+/** Lista do FSA Sites: ['fichas' => ids que recebem mensagens, 'ia' => [ficha => slug do site com atendente virtual]]. Cache de 10 min. */
+function fsa_lista(): array {
     static $l = null;
     if ($l !== null) return $l;
     $arq = fsa_cache_arq();
-    if (is_file($arq) && filemtime($arq) > time() - 600) return $l = (json_decode((string)file_get_contents($arq), true) ?: []);
+    $ler = function () use ($arq): array {
+        $j = is_file($arq) ? json_decode((string)file_get_contents($arq), true) : null;
+        if (is_array($j) && isset($j['fichas'])) return ['fichas' => array_map('intval', $j['fichas']), 'ia' => (array)($j['ia'] ?? [])];
+        return ['fichas' => is_array($j) ? array_map('intval', $j) : [], 'ia' => []];   // formato antigo (só a lista)
+    };
+    if (is_file($arq) && filemtime($arq) > time() - 600) return $l = $ler();
     $r = fsa_chamar('GET');
     if ($r && ($r['_status'] ?? 0) === 200 && isset($r['fichas'])) {
-        $l = array_map('intval', $r['fichas']);
+        $l = ['fichas' => array_map('intval', $r['fichas']), 'ia' => (array)($r['ia'] ?? [])];
         @file_put_contents($arq, json_encode($l), LOCK_EX);
         return $l;
     }
-    return $l = (is_file($arq) ? (json_decode((string)file_get_contents($arq), true) ?: []) : []);   // FSA fora: usa a última lista
+    return $l = $ler();   // FSA fora: usa a última lista
 }
+/** Fichas que recebem mensagens pelo FSA Sites (ids). */
+function fsa_fichas(): array { return fsa_lista()['fichas']; }
 function fsa_recebe_contatos(int $id): bool { return in_array($id, fsa_fichas(), true); }
+/**
+ * 07/12 (pedido do usuário): o que a ficha oferece, pelo plano NO LOCALIZA (e só para comércios ativados no FSA Sites):
+ *   'ia'       = Destaque em dia + atendente virtual ligado no FSA Sites → chat com IA
+ *   'mensagem' = Básico pago (ou Destaque sem o atendente) → só a mensagem para o dono
+ *   null       = Grátis (ou não ativado) → nada
+ */
+function fsa_modo_ficha(array $p): ?string {
+    $id = (int)$p['id'];
+    if (!fsa_recebe_contatos($id)) return null;
+    $destaque = (bool)valor('SELECT ' . SQL_DESTAQUE . ' FROM profissionais p WHERE p.id = ?', [$id]);
+    if ($destaque && fsa_chat_ia($id)) return 'ia';
+    if ($destaque || basico_liberado($p + ['destaque_pago' => $destaque])) return 'mensagem';
+    return null;
+}
+/** 07/12: endereço do site no FSA Sites quando o comércio tem o atendente virtual (a ficha usa o chat com IA). */
+function fsa_chat_ia(int $id): ?string {
+    $s = (string)(fsa_lista()['ia'][(string)$id] ?? '');
+    return preg_match('/^[a-z0-9-]{3,40}$/', $s) ? $s : null;
+}
 /** Chamado pelo FSA Sites ao ativar/suspender: relê a lista e refaz as páginas da cidade da ficha. */
 function fsa_atualizar(int $id): void {
     @unlink(fsa_cache_arq());
@@ -52,6 +78,11 @@ function fsa_atualizar(int $id): void {
  */
 function fsa_form_ficha(array $p): string {
     $nome = (string)$p['nome'];
+    if (fsa_modo_ficha($p) === 'ia' && ($slug = fsa_chat_ia((int)$p['id']))) {
+        // comércio com atendente virtual (plano Completo no FSA Sites): o mesmo chat com IA do site dele; o botão "Mensagem" abre o chat
+        return '<script src="https://fsadesigners.com.br/s/chat.js?v=1" data-site="' . h($slug) . '" data-cor="#005C38" defer></script>'
+            . '<script>document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-fsa-abrir]")){var b=document.getElementById("fsa-chat-bt");if(b)b.click();}});</script>';
+    }
     $acao = url('api/recado-fsa.php');
     ob_start(); ?>
 <button type="button" class="fsa-balao" data-fsa-abrir aria-controls="fsa-chat" aria-expanded="false" aria-label="Mandar mensagem para <?= h($nome) ?>">
@@ -87,7 +118,7 @@ function fsa_form_ficha(array $p): string {
 .fsa-bolha,.fsa-eu{margin:0 0 10px;padding:10px 12px;border-radius:14px;max-width:88%;font-size:.95rem;line-height:1.4}
 .fsa-bolha{background:var(--branco);border:1px solid var(--borda);border-top-left-radius:4px}
 .fsa-eu{margin-left:auto;background:var(--verde-claro);border-top-right-radius:4px;white-space:pre-wrap}
-.fsa-chat form{display:grid;gap:8px}
+.fsa-chat form{display:grid;gap:8px}.fsa-chat form[hidden]{display:none}
 .fsa-chat input:not([type=checkbox]),.fsa-chat textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--borda);border-radius:12px;font:inherit;background:var(--branco)}
 .fsa-chat textarea{resize:vertical;min-height:70px}
 .fsa-aceite{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.35}.fsa-aceite input{margin-top:2px}
