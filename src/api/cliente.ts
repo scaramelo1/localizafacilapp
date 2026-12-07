@@ -139,7 +139,9 @@ export interface Vizinho {
 }
 
 export interface Profissional extends ProfissionalResumo {
-  recebeMensagens?: boolean; // 07/12: comercio ativado no FSA Sites (chat de mensagem)
+  recebeMensagens?: boolean; // 07/12: comercio ativado no FSA Sites (Basico ou Destaque; Gratis nao tem)
+  chatModo?: 'ia' | 'mensagem' | null; // Destaque com atendente = 'ia'
+  chatSite?: string | null; // endereco do site no FSA Sites (chat com IA)
   responsavel: string | null;
   descricao: string | null;
   telefone: string | null;

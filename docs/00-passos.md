@@ -686,4 +686,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     ativados no FSA Sites (fsa_recebe_contatos). Site: ✅ balão no canto + botão "💬 Mensagem" na fila do WhatsApp/Ligar,
     janelinha de chat (inc/fsa-sites.php fsa_form_ficha); envio igual (api/recado-fsa.php → painel do dono no FSA Sites).
     App: ✅ código pronto (src/componentes/ChatComercio.tsx, botão "Mandar mensagem" + balão; API profissional.php devolve
-    recebeMensagens); versão 1.20.0 no app.json. ⬜ usuário: gerar e enviar a 1.20.0 (versionCode 20) para a Play e testar.
+    recebeMensagens); versão 1.20.0 no app.json.
+    ✅ 07/12 regra por plano no Localiza (fsa_modo_ficha): Destaque + atendente ligado no FSA Sites = chat com IA (site: /s/chat.js
+    do site dele; app: src/componentes/ChatIA.tsx → fsadesigners.com.br/s/chat.php); Básico (ou Destaque sem atendente) = mensagem;
+    Grátis = nada (também barrado em api/recado-fsa.php). API do app: chatModo/chatSite.
+    ⬜ usuário: gerar e enviar a 1.20.0 (versionCode 20) para a Play e testar.

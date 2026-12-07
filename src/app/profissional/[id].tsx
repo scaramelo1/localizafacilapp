@@ -8,6 +8,7 @@ import { chamar, ORIGENS, reais, registrarContato, type Oferta, type Origem, typ
 import { Cabecalho } from '../../componentes/Cabecalho';
 import { CapaComercio } from '../../componentes/CapaComercio';
 import { BalaoMensagem, ChatComercio } from '../../componentes/ChatComercio';
+import { ChatIA } from '../../componentes/ChatIA';
 import { Catalogo } from '../../componentes/Catalogo';
 import { BarraPedido } from '../../componentes/Pedido';
 import { Horarios } from '../../componentes/Horarios';
@@ -107,7 +108,7 @@ export default function TelaProfissional() {
           <Botao titulo="Compartilhar" icone="share-variant-outline" tipo="contorno" onPress={compartilhar} estilo={{ flex: 1, paddingHorizontal: 8 }} />
         </View>
         {p.recebeMensagens ? (
-          <Botao titulo="Mandar mensagem" icone="message-text-outline" tipo="contorno" onPress={() => setChat(true)} estilo={{ marginTop: 10 }} />
+          <Botao titulo={p.chatModo === 'ia' ? 'Conversar agora' : 'Mandar mensagem'} icone="message-text-outline" tipo="contorno" onPress={() => setChat(true)} estilo={{ marginTop: 10 }} />
         ) : null}
 
         {p.whatsapp && (
@@ -339,7 +340,12 @@ export default function TelaProfissional() {
       <>
         {/* com a barra "Ver pedido" no rodape, fica so o botao "Mandar mensagem" (nao sobrepor) */}
         {!p.catalogo?.carrinho ? <BalaoMensagem aoAbrir={() => setChat(true)} /> : null}
-        <ChatComercio id={p.id} nome={p.nome} aberto={chat} aoFechar={() => setChat(false)} />
+        {/* 07/12: Destaque com atendente virtual = chat com IA; Basico (ou Destaque sem atendente) = mensagem para o dono */}
+        {p.chatModo === 'ia' && p.chatSite ? (
+          <ChatIA site={p.chatSite} nome={p.nome} aberto={chat} aoFechar={() => setChat(false)} />
+        ) : (
+          <ChatComercio id={p.id} nome={p.nome} aberto={chat} aoFechar={() => setChat(false)} />
+        )}
       </>
     ) : null}
     </View>
