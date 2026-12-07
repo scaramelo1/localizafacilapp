@@ -46,45 +46,80 @@ function fsa_atualizar(int $id): void {
     if ($id > 0) web_cache_limpar_ficha($id);
 }
 
-/** Quadro "Envie uma mensagem" na ficha (site). O envio passa por api/recado-fsa.php. */
+/**
+ * 07/12 (pedido do usuário: o quadro grande poluía a ficha): balão de chat no canto + botão "Mensagem" junto do WhatsApp.
+ * Os dois abrem uma janelinha de conversa só deste comércio. O envio passa por api/recado-fsa.php (igual antes).
+ */
 function fsa_form_ficha(array $p): string {
     $nome = (string)$p['nome'];
     $acao = url('api/recado-fsa.php');
     ob_start(); ?>
-<section class="fsa-recado" id="mensagem">
-  <h2>Envie uma mensagem para <?= h($nome) ?></h2>
-  <p class="discreto">Chega direto no celular do dono. Ele responde pelo seu telefone.</p>
-  <form id="fsa-recado">
-    <div style="position:absolute;left:-5000px" aria-hidden="true"><label>Não preencha<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
-    <label>Seu nome<input name="nome" required maxlength="120" autocomplete="name"></label>
-    <label>Telefone / WhatsApp<input name="telefone" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-    <label>E-mail (opcional)<input name="email" type="email" maxlength="190" autocomplete="email"></label>
-    <label>Mensagem<textarea name="mensagem" rows="4" maxlength="2000" placeholder="Conte do que você precisa"></textarea></label>
-    <label class="fsa-aceite"><input type="checkbox" name="consentimento" value="1" required> <span>Concordo em enviar meus dados para que <?= h($nome) ?> entre em contato comigo. Posso pedir para apagar meus dados quando quiser.</span></label>
-    <p><button class="botao amarelo">Enviar mensagem</button></p>
-    <p class="fsa-msg" role="status" hidden></p>
-  </form>
+<button type="button" class="fsa-balao" data-fsa-abrir aria-controls="fsa-chat" aria-expanded="false" aria-label="Mandar mensagem para <?= h($nome) ?>">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-4 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+  <span>Mensagem</span>
+</button>
+<section class="fsa-chat" id="fsa-chat" role="dialog" aria-modal="false" aria-labelledby="fsa-chat-titulo" hidden>
+  <header><div><b id="fsa-chat-titulo"><?= h($nome) ?></b><small>Responde pelo seu telefone</small></div>
+    <button type="button" class="fsa-fechar" aria-label="Fechar">×</button></header>
+  <div class="fsa-corpo">
+    <p class="fsa-bolha">Olá! 👋 Escreva a sua mensagem. O dono recebe no celular e chama você pelo telefone que deixar aqui.</p>
+    <div class="fsa-enviadas"></div>
+    <form id="fsa-recado">
+      <div style="position:absolute;left:-5000px" aria-hidden="true"><label>Não preencha<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+      <textarea name="mensagem" rows="3" maxlength="2000" required placeholder="Do que você precisa?" aria-label="Mensagem"></textarea>
+      <input name="nome" required maxlength="120" autocomplete="name" placeholder="Seu nome" aria-label="Seu nome">
+      <input name="telefone" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Seu telefone / WhatsApp" aria-label="Seu telefone ou WhatsApp">
+      <label class="fsa-aceite"><input type="checkbox" name="consentimento" value="1" required> <span>Concordo em enviar meus dados para <?= h($nome) ?> entrar em contato comigo.</span></label>
+      <p class="fsa-msg" role="status" hidden></p>
+      <button class="botao amarelo">Enviar</button>
+    </form>
+  </div>
 </section>
 <style>
-.fsa-recado{background:var(--branco);border:2px solid var(--borda);border-radius:var(--raio);padding:20px;margin:22px 0;box-shadow:var(--sombra)}
-.fsa-recado h2{margin:0 0 4px;font-size:1.2rem}.fsa-recado label{display:block;font-weight:600;margin:10px 0 0}
-.fsa-recado input:not([type=checkbox]),.fsa-recado textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 12px;border:2px solid var(--borda);border-radius:12px;font:inherit}
-.fsa-recado .fsa-aceite{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:.9rem}.fsa-recado .fsa-aceite input{margin-top:4px}
-.fsa-msg{padding:10px 12px;border-radius:12px;font-weight:600}.fsa-msg.ok{background:var(--verde-claro);color:var(--verde)}.fsa-msg.erro{background:#fdeaea;color:#9b1c1c}
+.fsa-balao{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:14px 18px;background:var(--verde);color:#fff;font:700 1rem inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer}
+.fsa-balao:hover{filter:brightness(1.08)}.fsa-balao[aria-expanded=true]{display:none}
+.fsa-chat{position:fixed;right:18px;bottom:18px;z-index:61;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:var(--branco);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden}
+.fsa-chat[hidden]{display:none}
+.fsa-chat header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--verde);color:#fff}
+.fsa-chat header b{display:block;font-size:1rem;line-height:1.2}.fsa-chat header small{opacity:.85;font-size:.8rem}
+.fsa-fechar{background:none;border:0;color:#fff;font-size:1.8rem;line-height:1;cursor:pointer;padding:0 4px}
+.fsa-corpo{padding:14px;overflow-y:auto;background:var(--creme)}
+.fsa-bolha,.fsa-eu{margin:0 0 10px;padding:10px 12px;border-radius:14px;max-width:88%;font-size:.95rem;line-height:1.4}
+.fsa-bolha{background:var(--branco);border:1px solid var(--borda);border-top-left-radius:4px}
+.fsa-eu{margin-left:auto;background:var(--verde-claro);border-top-right-radius:4px;white-space:pre-wrap}
+.fsa-chat form{display:grid;gap:8px}
+.fsa-chat input:not([type=checkbox]),.fsa-chat textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--borda);border-radius:12px;font:inherit;background:var(--branco)}
+.fsa-chat textarea{resize:vertical;min-height:70px}
+.fsa-aceite{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.35}.fsa-aceite input{margin-top:2px}
+.fsa-chat .botao{width:100%}
+.fsa-msg{margin:0;padding:8px 10px;border-radius:10px;font-weight:600;font-size:.9rem}.fsa-msg.erro{background:#fdeaea;color:#9b1c1c}
+@media (max-width:560px){.fsa-balao span{display:none}.fsa-balao{padding:15px}.fsa-chat{right:0;left:0;bottom:0;width:auto;max-width:none;max-height:88vh;border-radius:18px 18px 0 0}}
 </style>
 <script>
 (function () {
-  var f = document.getElementById('fsa-recado'); if (!f) return;
-  var t0 = Date.now(), m = f.querySelector('.fsa-msg'), b = f.querySelector('button');
-  function msg(t, ok) { m.hidden = false; m.textContent = t; m.className = 'fsa-msg ' + (ok ? 'ok' : 'erro'); }
+  var chat = document.getElementById('fsa-chat'), f = document.getElementById('fsa-recado'); if (!chat || !f) return;
+  var balao = document.querySelector('.fsa-balao'), t0 = 0, m = f.querySelector('.fsa-msg'), b = f.querySelector('button');
+  function abrir() { chat.hidden = false; balao.setAttribute('aria-expanded', 'true'); if (!t0) t0 = Date.now(); var c = f.querySelector('textarea'); if (c && !f.hidden) c.focus(); }
+  function fechar() { chat.hidden = true; balao.setAttribute('aria-expanded', 'false'); balao.focus(); }
+  document.querySelectorAll('[data-fsa-abrir]').forEach(function (x) { x.addEventListener('click', abrir); });
+  chat.querySelector('.fsa-fechar').addEventListener('click', fechar);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !chat.hidden) fechar(); });
+  if (location.hash === '#mensagem') abrir();
+  function erro(t) { m.hidden = false; m.textContent = t; m.className = 'fsa-msg erro'; }
+  function bolha(t, eu) { var p = document.createElement('p'); p.className = eu ? 'fsa-eu' : 'fsa-bolha'; p.textContent = t; chat.querySelector('.fsa-enviadas').appendChild(p); }
   f.addEventListener('submit', function (e) {
-    e.preventDefault(); b.disabled = true;
-    var d = { id: <?= (int)$p['id'] ?>, t: Date.now() - t0 };
+    e.preventDefault(); b.disabled = true; m.hidden = true;
+    var d = { id: <?= (int)$p['id'] ?>, t: Date.now() - (t0 || Date.now()) };
     new FormData(f).forEach(function (v, k) { d[k] = v; });
     fetch(<?= json_encode($acao) ?>, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
       .then(function (r) { return r.json(); })
-      .then(function (r) { if (r.ok) { f.reset(); msg('Mensagem enviada! O dono vai entrar em contato pelo seu telefone.', true); } else msg(r.erro || 'Não deu para enviar. Tente de novo.', false); })
-      .catch(function () { msg('Sem conexão. Tente de novo ou use o WhatsApp.', false); })
+      .then(function (r) {
+        if (!r.ok) return erro(r.erro || 'Não deu para enviar. Tente de novo.');
+        bolha(d.mensagem, true);
+        bolha('✅ Mensagem enviada! O dono vai chamar você no ' + d.telefone + '.', false);
+        f.hidden = true;
+      })
+      .catch(function () { erro('Sem conexão. Tente de novo ou use o WhatsApp.'); })
       .then(function () { b.disabled = false; });
   });
 })();
