@@ -623,6 +623,10 @@ function web_pagina_ficha(array $p): void {
     $url = web_absoluta(url_ficha($p));
     $fotos = $c['fotos'];
     $imagem = $c['foto'] ?? ($fotos[0] ?? null);
+    // 10/12 (pedido do usuário): a logo também abre na janela de fotos, como 1ª imagem
+    $logo_url = $p['foto'] ? foto_url($p['foto']) : null;
+    $galeria = $logo_url ? array_merge([$logo_url], $fotos) : $fotos;
+    $desloca = $logo_url ? 1 : 0;
 
     // dados estruturados LocalBusiness
     $ld = ['@context' => 'https://schema.org', '@type' => 'LocalBusiness', '@id' => $url, 'name' => $nome, 'url' => $url];
@@ -692,7 +696,7 @@ function web_pagina_ficha(array $p): void {
     <article class="ficha-caixa">
       <?php if (!empty($GLOBALS['ficha_previa'])): // 22/11 (passo 42) ?><p class="aviso-previa">👁️ <b>Prévia:</b> esta ficha está fora do app e do site. Só a equipe consegue abrir este endereço.</p><?php endif ?>
       <header class="ficha-topo">
-        <?= web_logo($p, 'ficha-logo') ?>
+        <?php if ($logo_url): ?><a class="ficha-logo-link" href="<?= h($logo_url) ?>" data-foto="0" aria-label="Ver a logo de <?= h($p['nome']) ?>"><?= web_logo($p, 'ficha-logo') ?></a><?php else: ?><?= web_logo($p, 'ficha-logo') ?><?php endif ?>
         <div>
           <h1><?= h($nome) ?> <a class="ficha-editar" href="<?= h(url('admin/comercio.php?id=' . (int)$p['id'])) ?>" data-so-admin hidden rel="nofollow" title="Editar este comércio (admin)" aria-label="Editar este comércio"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></a></h1>
           <?php if ($nome !== $p['nome']): ?><p class="ficha-nome-completo"><?= h($p['nome']) ?></p><?php endif ?>
@@ -749,12 +753,14 @@ function web_pagina_ficha(array $p): void {
 
       <?php if ($fotos): ?>
         <div class="ficha-fotos">
-          <?php foreach ($fotos as $i => $f): // 17/11: abre na janela de fotos (JS abaixo); o link é reserva sem JS ?><a href="<?= h($f) ?>" data-foto="<?= $i ?>"><img src="<?= h($f) ?>" alt="<?= h($p['nome']) ?>, foto <?= $i + 1 ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" height="200"></a><?php endforeach ?>
+          <?php foreach ($fotos as $i => $f): // 17/11: abre na janela de fotos (JS abaixo); o link é reserva sem JS ?><a href="<?= h($f) ?>" data-foto="<?= $i + $desloca ?>"><img src="<?= h($f) ?>" alt="<?= h($p['nome']) ?>, foto <?= $i + 1 ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" height="200"></a><?php endforeach ?>
         </div>
+      <?php endif ?>
+      <?php if ($galeria): ?>
         <div class="foto-janela" id="foto-janela" role="dialog" aria-modal="true" aria-label="Fotos de <?= h($p['nome']) ?>" hidden>
           <button type="button" class="fj-fechar" aria-label="Fechar">&times;</button>
-          <div class="fj-trilho"><?php foreach ($fotos as $i => $f): ?><div class="fj-item"><img data-src="<?= h($f) ?>" alt="<?= h($p['nome']) ?>, foto <?= $i + 1 ?>"></div><?php endforeach ?></div>
-          <?php if (count($fotos) > 1): ?>
+          <div class="fj-trilho"><?php foreach ($galeria as $i => $f): ?><div class="fj-item"><img data-src="<?= h($f) ?>" alt="<?= h($p['nome']) ?>, <?= $logo_url && !$i ? 'logo' : 'foto ' . ($i + 1 - $desloca) ?>"></div><?php endforeach ?></div>
+          <?php if (count($galeria) > 1): ?>
           <button type="button" class="fj-seta fj-ant" aria-label="Foto anterior">&lsaquo;</button>
           <button type="button" class="fj-seta fj-prox" aria-label="Próxima foto">&rsaquo;</button>
           <?php endif ?>
