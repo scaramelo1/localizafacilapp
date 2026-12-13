@@ -17,6 +17,40 @@ const DS_FB_NAO = ['sharer', 'sharer.php', 'share', 'share.php', 'plugins', 'tr'
     'people', 'wix', 'wixportugues', 'wixbrasil', 'wordpress', 'hostgator', 'godaddy', 'squarespace', 'weebly', 'facebook', 'home.php', 'index.php'];
 const DS_EMAIL_NAO = '/(@(.*\.)?(wix|wixpress|sentry|sentry-next|example|exemplo|domain|dominio|seudominio|seusite|email\.com$|godaddy|hostgator|locaweb|wordpress|w3|schema|cloudflare|googlemail\.test|test)\b|\.(png|jpe?g|gif|webp|svg|css|js)$|^(seu|your|nome|name|email|exemplo|example|user|usuario|dpo|lgpd|privacidade|privacy|encarregado|noreply|no-reply|naoresponda|nao-responda)@)/i';   // 23/11: dpo/lgpd = encarregado de dados, não é contato
 
+// 12/12 (lista de remoção da campanha: 88 de 201 e-mails ruins): setor que não é contato, endereço de exemplo do modelo,
+// plataforma (Booksy, Netlify, autor do tema...) e, fora de site em construtor, e-mail de outro domínio que não é pessoal.
+// Mesma regra do robô dos Leads (/var/www/fsa-designer/leads/ferramentas/buscar-emails.py): mudou um, mudar o outro.
+const DS_EMAIL_SETOR = '/(^|[._-])(dpo|investidor|compliance|lgpd|privac|encarregad|trabalhe|curricul|vagas|recrut|rh$|imprensa|press$|fraud|abuse|webmaster|postmaster|hostmaster|ouvidoria|no-?reply|donotreply|nao-?respond|invoice|affiliate|afiliad|roaming|biblioteca|centro\.memoria|equipecomunicacao|fies$|prouni$)[^@]*@/i';
+const DS_EMAIL_EXEMPLO = '/^((maria|joao|jose|ana|fulano|ciclano|beltrano|voce|seunome|seu\.nome|contato|email|nome|teste|exemplo|example|john|jane|johndoe|admin)@(gmail|hotmail|outlook|yahoo)\.|.*@(.*\.)?(yourcompany|suaempresa|empresa\.com(\.br)?$|restaurante\.com$|emailpadrao|gserviceaccount\.com$|meusite\.com$))/i';
+const DS_EMAIL_PLATAFORMA = '/@(.*\.)?(wa\.link|bitly\.com|bit\.ly|booksy\.com|netlify\.com|trinks\.com|appbarber\.com\.br|masterspro\.app|base44\.com|brendi\.com\.br|cardapioweb\.com|codental\.com\.br|goodlayers\.com|themepunch\.com|hyperhost\.ua|sh2\.com\.br|infinitepay[a-z.-]*|unfold\.com|linktr\.ee|umbler\.net)$/i';
+const DS_EMAIL_GRATIS = ['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br', 'outlook.com', 'outlook.com.br', 'live.com', 'msn.com', 'yahoo.com',
+    'yahoo.com.br', 'icloud.com', 'me.com', 'aol.com', 'bol.com.br', 'uol.com.br', 'terra.com.br', 'ig.com.br', 'globo.com', 'globomail.com', 'r7.com',
+    'zipmail.com.br', 'protonmail.com', 'proton.me', 'yandex.com'];
+const DS_CONSTRUTOR = '/(wixsite\.com|wordpress\.com|blogspot\.|negocio\.site|business\.site|webnode|site123|godaddysites\.com|netlify\.app|vercel\.app|github\.io|carrd\.co|weebly\.com|squarespace\.com|jimdo|webflow\.io|myshopify\.com|lojaintegrada|mitiendanube|nuvemshop|ueni|linktr\.ee|bio\.site)/i';
+
+/** Domínio registrado sem www: loja.exemplo.com.br → exemplo.com.br. */
+function ds_raiz(string $host): string {
+    $h = preg_replace('/^www\./', '', strtolower(trim(explode(':', $host)[0], '.')));
+    $p = explode('.', $h);
+    return implode('.', array_slice($p, preg_match('/\.[a-z]{2,4}\.br$/', $h) ? -3 : -2));
+}
+/** telaoecia.com.br × telaoecia.com, grings × lojagrings, jinjin × jinjinwok: mesmo dono. */
+function ds_mesmo_dono(string $d1, string $d2): bool {
+    $a = explode('.', ds_raiz($d1))[0]; $b = explode('.', ds_raiz($d2))[0];
+    if ($a === $b || (min(strlen($a), strlen($b)) >= 4 && (str_contains($a, $b) || str_contains($b, $a)))) return true;
+    [$c, $l] = strlen($a) <= strlen($b) ? [$a, $b] : [$b, $a];
+    $n = max(6, (int)ceil(strlen($c) * 0.6));
+    for ($i = 0; $i + $n <= strlen($c); $i++) if (str_contains($l, substr($c, $i, $n))) return true;
+    return false;
+}
+/** O e-mail é do próprio comércio? (do domínio do site, pessoal, ou site em construtor) */
+function ds_email_do_site(?string $e, string $host_site): ?string {
+    if ($e === null) return null;
+    $d = substr($e, strpos($e, '@') + 1);
+    if (in_array($d, DS_EMAIL_GRATIS, true) || preg_match(DS_CONSTRUTOR, $host_site) || ds_mesmo_dono($d, $host_site)) return $e;
+    return null;
+}
+
 /** Telefone brasileiro só com DDD + número (10 ou 11 dígitos, como na ficha), ou null. */
 function ds_fone(string $n): ?string {
     $d = so_digitos($n);
@@ -82,7 +116,10 @@ function ds_facebook(string $u): ?string {
 }
 function ds_email(string $e): ?string {
     $e = strtolower(trim(rawurldecode(preg_replace('/\?.*$/', '', $e))));
-    if (!filter_var($e, FILTER_VALIDATE_EMAIL) || mb_strlen($e) > 160 || preg_match(DS_EMAIL_NAO, $e)) return null;
+    $e = preg_replace('/^(u003e|u003c|x3e)+/', '', $e);   // sobra de "\u003e" do JSON da página
+    if (!filter_var($e, FILTER_VALIDATE_EMAIL) || mb_strlen($e) > 160 || preg_match(DS_EMAIL_NAO, $e)
+        || preg_match(DS_EMAIL_SETOR, $e) || preg_match(DS_EMAIL_EXEMPLO, $e) || preg_match(DS_EMAIL_PLATAFORMA, $e)) return null;
+    // .org/.edu/Sistema S continuam na ficha (é o contato deles); o que não é comércio fica fora só das campanhas (emails_descadastro)
     return $e;
 }
 
@@ -139,13 +176,13 @@ function dados_extrair(array $paginas, string $host_site): array {
             if (preg_match('#(wa\.me/|whatsapp\.com/|whatsapp:)#i', $u)) {
                 if (preg_match('#(?:wa\.me/|[?&]phone=)(?:%2B|\+)?([\d\s().%-]{10,20})#i', $u, $m) && !ds_de_agencia($html, $pos)) $soma('whatsapp', ds_fone(rawurldecode($m[1])));
             } elseif (preg_match('#^tel:(.+)#i', $u, $m)) $soma('telefone', ds_fone(rawurldecode($m[1])));
-            elseif (preg_match('#^mailto:(.+)#i', $u, $m)) { if (!ds_de_agencia($html, $pos)) $soma('email', ds_email($m[1]), 2); }
+            elseif (preg_match('#^mailto:(.+)#i', $u, $m)) { if (!ds_de_agencia($html, $pos)) $soma('email', ds_email_do_site(ds_email($m[1]), $host_site), 2); }
             elseif (stripos($u, 'instagram.com') !== false) { if (!ds_de_agencia($html, $pos)) $soma('instagram', ds_instagram($u)); }
             elseif (preg_match('#(facebook|fb)\.com#i', $u)) { if (!ds_de_agencia($html, $pos)) $soma('facebook', ds_facebook($u)); }
         }
         foreach (ds_jsonld($html) as $n) {
             foreach ((array)($n['telephone'] ?? []) as $t) if (is_string($t)) $soma('telefone', ds_fone($t), 2);
-            foreach ((array)($n['email'] ?? []) as $e) if (is_string($e)) $soma('email', ds_email(preg_replace('/^mailto:/i', '', $e)), 2);
+            foreach ((array)($n['email'] ?? []) as $e) if (is_string($e)) $soma('email', ds_email_do_site(ds_email(preg_replace('/^mailto:/i', '', $e)), $host_site), 2);
             foreach ((array)($n['sameAs'] ?? []) as $s) if (is_string($s)) { $soma('instagram', ds_instagram($s), 3); $soma('facebook', ds_facebook($s), 3); }
             $a = $n['address'] ?? null;
             if (!$endereco && is_array($a) && !empty($a['streetAddress']) && is_string($a['streetAddress']))
