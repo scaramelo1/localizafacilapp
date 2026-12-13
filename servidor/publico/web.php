@@ -116,6 +116,12 @@ if ($n === 1) {
     exit;
 }
 
+// 12/12 (passo 100): páginas de busca urgente (/<cidade>/gas-e-agua/ ...), ver inc/urgentes.php
+if ($n === 2 && ($urg = urgente($cidade, $partes[1]))) {
+    echo web_cache("lista|$cidade|urgente-{$urg['slug']}", fn() => web_pagina_urgente($cidade, $urg));
+    exit;
+}
+
 $area = web_categorias()[$partes[1]] ?? null;
 if (!$area || $n > 3) { web_pagina_404(); exit; }
 $tipo = null;

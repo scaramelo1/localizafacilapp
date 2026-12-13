@@ -12,11 +12,17 @@ const ORIGENS = [
     'google' => 'Site: veio do Google', 'buscadores' => 'Site: outro buscador (Bing...)', 'redes' => 'Site: redes sociais e WhatsApp',
     'acha_facil' => 'Site: veio do Acha Fácil',   // 21/11: aviso "agora é Localiza Fácil" do site antigo (achafacilapp.com.br)
     'outros_sites' => 'Site: link de outro site', 'direto' => 'Site: endereço digitado ou favorito',
+    // 12/12 (passo 100): links marcados com ?origem= (adesivo, vídeos, link que o comércio espalha); ver origem_campanha()
+    'qr' => 'Site: adesivo com QR code', 'comercio' => 'Site: link que o comércio compartilhou', 'video' => 'Site: vídeo',
+    'video1' => 'Site: vídeo 1', 'video2' => 'Site: vídeo 2', 'video3' => 'Site: vídeo 3', 'video4' => 'Site: vídeo 4',
+    'video5' => 'Site: vídeo 5', 'video6' => 'Site: vídeo 6', 'anuncio' => 'Site: anúncio pago',
     'web' => 'Site (sem origem, antes de 14/11)',
     'app' => 'App (versão antiga, sem origem)',
 ];
 /** Origens que são do site (para somar "Site" e separar do app). */
-const ORIGENS_SITE = ['google', 'acha_facil', 'buscadores', 'redes', 'outros_sites', 'direto', 'web'];
+/** 12/12 (passo 100): origens que só chegam pelo ?origem= do link (marcadas por nós, valem mais que o Referer). */
+const ORIGENS_CAMPANHA = ['qr', 'comercio', 'video', 'video1', 'video2', 'video3', 'video4', 'video5', 'video6', 'anuncio'];
+const ORIGENS_SITE = ['google', 'acha_facil', 'buscadores', 'redes', 'outros_sites', 'direto', 'web', ...ORIGENS_CAMPANHA];
 /** Tipos de página por onde se entra no site. */
 const PAGINAS_ENTRADA = ['inicio' => 'Página inicial', 'cidade' => 'Cidade', 'lista' => 'Área ou tipo', 'ficha' => 'Ficha de comércio',
     'eventos' => 'Agenda de eventos', 'evento' => 'Evento', 'busca' => 'Busca', 'outra' => 'Outra página'];
@@ -168,14 +174,21 @@ function pre_carregamento_pronto(): bool {
     try { return $ok ??= (bool)valor("SELECT 1 FROM migracoes WHERE nome = '027-entradas-pre-carregamento.sql'"); } catch (PDOException) { return $ok = false; }
 }
 
+/** 12/12 (passo 100): ?origem=qr / video1 / comercio... no endereço (link que nós marcamos). null = sem marca válida. */
+function origem_campanha(): ?string {
+    $o = strtolower(trim((string)($_GET['origem'] ?? '')));
+    return in_array($o, ORIGENS_CAMPANHA, true) ? $o : null;
+}
 function registrar_entrada_site(string $pagina, ?string $cidade = null): string {
     static $origem = null;
     if ($origem !== null) return $origem;
-    $de_fora = origem_do_referer();
+    // o vídeo no Instagram chega com Referer do Instagram ('redes'): a marca do link diz qual vídeo foi, então ela vale mais
+    $de_fora = origem_campanha() ?? origem_do_referer();
     $cookie = (string)($_COOKIE['af_origem'] ?? '');
     $cookie = isset(ORIGENS[$cookie]) && in_array($cookie, ORIGENS_SITE, true) ? $cookie : '';
     $origem = $de_fora ?? ($cookie ?: 'direto');
     if (nao_contar()) return $origem;
+    if ($cidade !== null && $cidade !== '') entrada_dar_cidade($cidade);
     // entrada nova = veio de fora (e não é recarga da mesma entrada) ou chegou sem Referer e sem cookie
     $entrada = $de_fora !== null ? $de_fora !== $cookie : $cookie === '';
     if (!headers_sent()) setcookie('af_origem', $origem, ['expires' => time() + 1800, 'path' => '/', 'samesite' => 'Lax',
@@ -217,7 +230,24 @@ function gravar_entrada(array $d): void {
             [$d['origem'], $d['caminho'], $d['pagina'], $cid, $d['pre'] ? 2 : 0]);
         else q('INSERT INTO entradas_hora (quando, origem, caminho, pagina, cidade) VALUES (NOW(), ?, ?, ?, ?)',
             [$d['origem'], $d['caminho'], $d['pagina'], $cid]);
+        // 12/12 (passo 100): entrou sem cidade (página inicial, planos...): guarda qual entrada foi, e a 1ª página de cidade
+        // ou ficha que a pessoa abrir dá a cidade a ela (entrada_dar_cidade). Só em entradas_hora; a tabela entradas fica igual.
+        if ($cid === null && ($id = (int)db()->lastInsertId()) > 0 && !headers_sent())
+            setcookie('lf_sc', $id . '.' . entrada_sc_sinal($id), ['expires' => time() + 1800, 'path' => '/', 'samesite' => 'Lax',
+                'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true]);
     } catch (PDOException) {}
+}
+function entrada_sc_sinal(int $id): string { return substr(hash_hmac('sha256', "sc|$id", sal_visitas()), 0, 16); }
+/** A pessoa que entrou sem cidade abriu uma página de cidade ou ficha: a entrada dela (entradas_hora) ganha essa cidade. */
+function entrada_dar_cidade(string $cidade): void {
+    $c = (string)($_COOKIE['lf_sc'] ?? '');
+    if ($c === '' || !preg_match('/^(\d{1,10})\.([0-9a-f]{16})$/', $c, $m) || !hash_equals(entrada_sc_sinal((int)$m[1]), $m[2])) return;
+    try {
+        q('UPDATE entradas_hora SET cidade = ? WHERE id = ? AND cidade IS NULL AND quando >= NOW() - INTERVAL 2 HOUR', [$cidade, (int)$m[1]]);
+    } catch (PDOException) {}
+    if (!headers_sent()) setcookie('lf_sc', '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true]);
+    unset($_COOKIE['lf_sc']);
 }
 
 /** A mudança 022 (entradas no site) já foi aplicada? */

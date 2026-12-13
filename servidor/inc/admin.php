@@ -65,7 +65,7 @@ function admin_inicio(string $titulo, ?array $admin): void {
           ['cupons.php', 'Cupons', 0], ['novidades.php', 'Novidades do robô', $nov], ['importar.php', 'Importar lista', 0],
           ['instagrams.php', '📸 Com Instagram', 0], ['seguir-instagram.php', '➕ Seguir no Instagram', 0], ['cidades.php', 'Cidades', 0], ['cidades-pedidas.php', '🙋 Quero minha Cidade!', $qc], ['mapa.php', 'Mapa das cidades', 0]]],
       ['📊', 'Números', 0, [
-          ['numeros.php', 'Números e de onde vêm', 0], ['buscas.php', 'O que procuram', 0],
+          ['numeros.php', 'Números e de onde vêm', 0], ['campanha.php', '📣 Campanha São João', 0], ['buscas.php', 'O que procuram', 0],
           ['pedidos-info.php', 'Pedidos de informação', 0], ['google.php', 'Google por cidade', 0]]],
       ['👥', 'Pessoas', $sup, [
           ['pessoas.php', 'Pessoas', 0], ['suporte.php', 'Suporte', $sup], ['localizabot.php', '🤖 LocalizaBot (WhatsApp)', 0], ['emails.php', 'E-mails', 0], ['notificacoes.php', 'Notificações', 0]]],

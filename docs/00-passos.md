@@ -694,3 +694,17 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
 99. 🟡 E-mail "Benefícios dos planos (parceria FSA)" para as lojas com e-mail (07/12, texto aprovado pelo usuário, SEM valores):
     modelo pronto em Admin > E-mails (?modelo=planos). "Pular quem já recebeu" só pula quem já recebeu ESTE e-mail (o convite
     antigo não conta). ⬜ usuário: mandar um teste para si e depois enviar (~450 por dia; 1.136 lojas = 3 dias).
+100. 🟡 Plano "4 semanas para trazer moradores de São João" (12/12, PDF do usuário; o 301 do achafacilapp.com.br NÃO foi feito:
+    vai contra o Plano D, que nunca redireciona o domínio antigo rebaixado).
+    ✅ Páginas de busca urgente (inc/urgentes.php, URGENTES_CIDADES = só São João): /sao-joao-da-boa-vista/gas-e-agua/,
+    /farmacias/, /lanche-e-pizza/, /eletricista-e-chaveiro/. Juntam vários tipos, só fichas com WhatsApp ou telefone, botões
+    WhatsApp e Ligar no cartão (contam toque), Destaque e quem tem WhatsApp primeiro. Google pela regra das listas (3+ fichas
+    no Google) e no sitemap de categorias; chips "Precisa agora?" na página da cidade. Encanador/desentupidora: o robô ainda
+    não traz em São João (acrescentar os termos no robô); os tipos já estão na lista da página.
+    ✅ Marca de origem: ?origem=qr | video1..video6 | video | comercio | anuncio em qualquer página (ORIGENS_CAMPANHA em
+    inc/numeros.php; vale mais que o Referer). Vai para entradas e para os toques (cookie af_origem).
+    ✅ Cidade de quem entra sem cidade (inicial, planos): cookie lf_sc com o id da entrada; a 1ª página de cidade/ficha
+    grava a cidade em entradas_hora (entrada_dar_cidade). A tabela entradas (totais) não muda.
+    ✅ /admin/campanha.php (menu Números > Campanha São João): visitas e toques por semana com as metas do PDF, origens dos
+    últimos 28 dias e os links marcados para copiar. É a consulta de toda segunda.
+    ⬜ usuário: Search Console (inspecionar as 4 páginas), vídeos 1-3 até 22/12, adesivo com ?origem=qr (semana 3).

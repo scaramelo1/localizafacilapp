@@ -487,6 +487,13 @@ function web_pagina_cidade(string $cidade): void {
     <?= function_exists('web_abas_cidade') ? web_abas_cidade($cidade, 'comercios') : '' ?>
   </div></section>
 
+  <?php if ($urg = urgentes_links($cidade)): // 12/12 (passo 100): buscas urgentes com WhatsApp direto ?>
+  <section class="branco"><div class="conteudo">
+    <h2 class="h-pequeno">Precisa agora?</h2>
+    <?= $urg ?>
+  </div></section>
+  <?php endif ?>
+
   <?php if ($ofertas = ofertas_da_cidade($cidade)): // 19/11: Ofertas da semana (benefício pago do Destaque), antes de tudo ?>
   <section class="secao-ofertas"><div class="conteudo">
     <h2>🏷️ Ofertas da semana em <?= h($nome) ?></h2>
@@ -1531,6 +1538,8 @@ function web_sitemap_cidade(string $cidade, string $tipo): string {
         foreach (web_tipos($cidade, (int)$a['id']) as $t)
             if (web_contar_no_google($cidade, (int)$a['id'], $t['nome']) >= WEB_TIPO_MINIMO) $urls[] = [web_absoluta(url_tipo($cidade, $a['slug'], $t['nome'])), null];
     }
+    if ($tipo === 'categorias') foreach (urgentes_da_cidade($cidade) as $slug => $u)   // 12/12 (passo 100)
+        if (urgente_no_google($cidade, $u) >= WEB_TIPO_MINIMO) $urls[] = [web_absoluta(url_urgente($cidade, $slug)), null];
     if ($tipo === 'comercios') foreach (q('SELECT p.id, p.nome, p.cidade, DATE(p.atualizado_em) AS mod_em FROM profissionais p JOIN categorias c ON c.id = p.categoria_id
         WHERE ' . visivel($cidade) . ' AND ' . sql_no_google() . ' ORDER BY p.id') as $p) $urls[] = [web_absoluta(url_ficha($p)), $p['mod_em']];   // Plano D, passo 7 (guia.php)
     if ($tipo === 'eventos' && isset(web_sitemap_tipos()['eventos'])) {
@@ -1539,3 +1548,5 @@ function web_sitemap_cidade(string $cidade, string $tipo): string {
     }
     return web_sitemap_urls($urls);
 }
+
+require_once __DIR__ . '/urgentes.php';   // 12/12 (passo 100): páginas de busca urgente
