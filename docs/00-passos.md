@@ -708,3 +708,16 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     ✅ /admin/campanha.php (menu Números > Campanha São João): visitas e toques por semana com as metas do PDF, origens dos
     últimos 28 dias e os links marcados para copiar. É a consulta de toda segunda.
     ⬜ usuário: Search Console (inspecionar as 4 páginas), vídeos 1-3 até 22/12, adesivo com ?origem=qr (semana 3).
+101. ✅ Números no formato da página do QMO + robô de 16 a 19/12 (19/12, pedido do usuário: "os acessos de hoje estão bem altos").
+    Robô: Chrome 156 de computador Linux, cada visita de um IP diferente (proxy residencial: EUA, Argentina, Paquistão,
+    Rússia... e alguns do Brasil), sem Referer, uma ficha por IP, rodando o JavaScript. Contou 160 chegadas, 158 fichas
+    abertas e ~2.400 aparições de 15 a 19/12 (19/12 tinha 89 "chegadas"; as de verdade eram 2). e_robo_motivo() em
+    inc/numeros.php: Chrome em Linux de computador = robô; IP de fora do Brasil = robô (menos o pré-carregamento do
+    Chrome); indexador da Meta (meta-webindexer, sem "bot" no nome) também. Robôs disfarçados barrados por dia em
+    /var/lib/guia-novo/robos-barrados.json. Limpeza: /root/limpeza-robo-20261219/limpar.php (pelo log do Apache);
+    cópia antes: /root/localiza-numeros-antes-robo-20261219.sql.
+    Página /admin/numeros.php: período "12 meses" (gráfico por semana), "nos últimos 30 min" e robôs barrados no topo,
+    dica ao passar o mouse nos gráficos, mapa do Brasil das chegadas ao site (botões SP e MG / Brasil; estados e cidades)
+    e quadro Aparelho. Lugar pelo IP na base DB-IP do QMO (inc/geo.php, leitor em inc/maxmind; o IP não é guardado);
+    mudança 051 (entradas_hora: pais, uf, cidade_ip, lat, lon, aparelho), preenchida de 22/11 a 19/12 pelo log.
+    Chegadas antigas de fora do Brasil (EUA 32, Irlanda 11, Holanda 6...) ficaram na história; apagar só se o usuário pedir.

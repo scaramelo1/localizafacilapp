@@ -4,13 +4,16 @@
 // (apareceu -> abriu -> chamou) -> gráfico dia a dia (ou hora a hora em "Hoje") -> de onde vêm -> cidades, áreas,
 // comércios, tipos de contato e horários -> páginas por onde entram -> tabela de todas as fichas (com CSV).
 // O antigo /admin/entradas.php redireciona para cá com a origem escolhida. Detalhe de um dia: entradas-dia.php.
+// 19/12 (pedido do usuário: "adequar a página de números do QMO"): 12 meses (gráfico por semana), "agora" e robôs barrados
+// no topo, dica ao passar o mouse nos gráficos, mapa do Brasil das chegadas ao site (lugar pelo IP, inc/geo.php) e aparelho.
 require __DIR__ . '/../../inc/admin.php';
 $admin = exigir_admin();
 exigir_numeros_prontos();
 require_once __DIR__ . '/../../inc/google-pesquisa.php';   // 25/11 (passo 87): aparições na pesquisa do Google
+require_once __DIR__ . '/../../inc/mapa-brasil.php';       // 19/12: mapa das chegadas
 
 // ---------- filtros ----------
-const PERIODOS = [1 => 'Hoje', 7 => '7 dias', 30 => '30 dias', 90 => '90 dias'];
+const PERIODOS = [1 => 'Hoje', 7 => '7 dias', 30 => '30 dias', 90 => '90 dias', 365 => '12 meses'];
 $dias = isset(PERIODOS[(int)($_GET['dias'] ?? 7)]) ? (int)($_GET['dias'] ?? 7) : 7;
 $cidade = isset(TODAS_CIDADES[$_GET['cidade'] ?? '']) ? (string)$_GET['cidade'] : '';
 $origens_app = array_values(array_diff(array_keys(ORIGENS), ORIGENS_SITE));
@@ -97,6 +100,40 @@ $somar = function (array $dias_l): array { $s = ZERO; foreach ($dias_l as $d) fo
 $serie = $por_dia($desde, $hoje_d);
 $agora = $somar($serie);
 $antes = $compara ? $somar($por_dia($ant_ini, $ant_fim)) : null;
+// 19/12: em 12 meses o gráfico e a tabela vão por semana (chave = segunda-feira)
+$serie_g = $serie;
+if ($dias === 365) {
+    $serie_g = [];
+    foreach ($serie as $d => $v) {
+        $k = date('Y-m-d', strtotime("$d -" . ((int)date('N', strtotime($d)) - 1) . " days"));
+        $serie_g[$k] ??= ZERO;
+        foreach ($v as $c => $x) $serie_g[$k][$c] += $x;
+    }
+}
+
+// ---------- 19/12: agora, robôs barrados, mapa e aparelho (chegadas ao site, entradas_hora) ----------
+$agora_30 = ['ent' => 0, 'vis' => 0];
+try {
+    if ($tem_entradas) $agora_30['ent'] = (int)valor("SELECT COUNT(*) FROM entradas_hora WHERE quando >= NOW() - INTERVAL 30 MINUTE" . (pre_carregamento_pronto() ? ' AND pre <> 1' : ''));
+    if (contatos_hora_prontos()) $agora_30['vis'] = (int)valor("SELECT COUNT(*) FROM contatos_hora WHERE tipo = 'perfil' AND quando >= NOW() - INTERVAL 30 MINUTE");
+} catch (PDOException) {}
+$robos = robos_barrados();
+$robos_periodo = array_sum(array_filter($robos, fn($d) => $d >= $desde, ARRAY_FILTER_USE_KEY));
+$tem_mapa = $tem_entradas && entradas_lugar_prontas();
+$por_uf = $mapa_cid = $fora = $aparelhos = [];
+$sem_lugar = 0;
+if ($tem_mapa) {
+    [$es, $ep] = $w_ent();
+    [$ecs, $ecp] = $w_cid('cidade');
+    $w_m = 'quando BETWEEN ? AND ?' . $es . $ecs . (pre_carregamento_pronto() ? ' AND pre <> 1' : '');
+    $p_m = ["$desde 00:00:00", "$hoje_d 23:59:59", ...$ep, ...$ecp];
+    foreach (linhas("SELECT uf, COUNT(*) AS n FROM entradas_hora WHERE pais = 'BR' AND uf IS NOT NULL AND $w_m GROUP BY uf ORDER BY n DESC", $p_m) as $l) $por_uf[$l['uf']] = (int)$l['n'];
+    $mapa_cid = linhas("SELECT cidade_ip AS cidade, MAX(uf) AS uf, AVG(lat) AS lat, AVG(lon) AS lon, COUNT(*) AS n FROM entradas_hora
+        WHERE pais = 'BR' AND cidade_ip IS NOT NULL AND lat IS NOT NULL AND $w_m GROUP BY cidade_ip, uf ORDER BY n DESC LIMIT 60", $p_m);
+    $fora = linhas("SELECT pais, COUNT(*) AS n FROM entradas_hora WHERE pais IS NOT NULL AND pais <> 'BR' AND $w_m GROUP BY pais ORDER BY n DESC", $p_m);
+    $sem_lugar = (int)valor("SELECT COUNT(*) FROM entradas_hora WHERE pais IS NULL AND $w_m", $p_m);
+    $aparelhos = array_map('intval', array_column(linhas("SELECT aparelho, COUNT(*) AS n FROM entradas_hora WHERE aparelho IS NOT NULL AND $w_m GROUP BY aparelho ORDER BY n DESC", $p_m), 'n', 'aparelho'));
+}
 
 // ---------- hora a hora (gráfico de "Hoje" e "Horários") ----------
 $por_hora = function (string $ini, string $fim) use ($w_vis, $w_cid, $w_ent, $tem_entradas): array {
@@ -372,7 +409,26 @@ admin_inicio('Números', $admin);
   .np-col .a { background: var(--verde); } .np-col .b { background: var(--amarelo); } .np-col .c { background: #c9d6ce; }
   .np-col em { position: absolute; top: -20px; left: 0; right: 0; font-style: normal; font-size: .72rem; font-weight: 800; color: var(--texto2); text-align: center; }
   .np-col.hoje { background: var(--amarelo-claro); border-radius: 6px 6px 0 0; }
-  .np-col:hover { background: var(--verde-claro); border-radius: 6px 6px 0 0; }
+  .np-col:hover, .np-col:focus { background: var(--verde-claro); border-radius: 6px 6px 0 0; outline: none; }
+  .np-col .dica { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5; flex: none; max-width: none;
+    background: var(--texto); color: #fff; font-size: .78rem; font-weight: 600; line-height: 1.35; border-radius: 10px; padding: 6px 10px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); min-height: 0; }
+  .np-col:hover .dica, .np-col:focus .dica { display: block; }
+  .np-grafico .np-col:first-child .dica, .np-grafico .np-col:nth-child(2) .dica, .np-grafico .np-col:nth-child(3) .dica { left: 0; transform: none; }
+  .np-grafico .np-col:last-child .dica, .np-grafico .np-col:nth-last-child(2) .dica, .np-grafico .np-col:nth-last-child(3) .dica { left: auto; right: 0; transform: none; }
+  .np-agora { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--verde2); }
+  .np-agora i { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; animation: np-pisca 1.6s infinite; }
+  @keyframes np-pisca { 50% { opacity: .35; } }
+  .np-mapa { display: grid; grid-template-columns: 3fr 2fr; gap: 22px; align-items: start; margin-top: 10px; }
+  .np-mapa-caixa { position: relative; }
+  .np-mapa-caixa svg { width: 100%; height: auto; display: block; }
+  .np-mapa-caixa .uf-mapa { cursor: pointer; }
+  .np-mapa-caixa path.uf-mapa:hover { stroke: var(--texto); stroke-width: 2; }
+  #mapa-dica { position: absolute; z-index: 10; background: var(--texto); color: #fff; font-size: .8rem; font-weight: 700; border-radius: 10px; padding: 5px 10px; pointer-events: none; white-space: nowrap; }
+  .np-mapa-zoom { display: flex; gap: 6px; margin-bottom: 6px; }
+  .np-mapa-zoom button { font: inherit; font-size: .82rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--borda); background: var(--creme); cursor: pointer; color: var(--texto); }
+  .np-mapa-zoom button.ativo { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .np-leg-mapa { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--texto2); margin-top: 6px; }
+  .np-leg-mapa i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
   .np-eixo { display: flex; gap: clamp(2px, .6vw, 8px); font-size: .7rem; color: var(--texto2); margin-top: 4px; }
   .np-eixo span { flex: 1; text-align: center; min-width: 0; overflow: hidden; white-space: nowrap; }
   .np-eixo.horas i { font-style: normal; }
@@ -399,12 +455,17 @@ admin_inicio('Números', $admin);
     .np-grupo > b { min-width: 100%; }
     .np-linha { grid-template-columns: minmax(80px, 34%) 1fr auto; gap: 6px; }
     .np-duas { grid-template-columns: 1fr; }
+    .np-mapa { grid-template-columns: 1fr; }
   }
 </style>
 
 <div class="np-topo">
   <h1>Números</h1>
   <span class="discreto">Mostrando: <strong><?= h($filtro_desc) ?></strong> · robôs e equipe não contam</span>
+</div>
+<div class="np-topo" style="justify-content:flex-start;margin-top:6px">
+  <span class="np-agora" title="Chegadas ao site e fichas abertas (app e site) nos últimos 30 minutos"><i></i><?= num($agora_30['ent']) ?> chegada<?= $agora_30['ent'] === 1 ? '' : 's' ?> ao site e <?= num($agora_30['vis']) ?> ficha<?= $agora_30['vis'] === 1 ? '' : 's' ?> aberta<?= $agora_30['vis'] === 1 ? '' : 's' ?> nos últimos 30 min</span>
+  <span class="discreto" title="Robôs que se passam por navegador de verdade (rodam o JavaScript): Chrome de computador Linux, IP de fora do Brasil, Chrome muito antigo. Não entram em nenhum número.">🤖 <?= num($robos[$hoje_d] ?? 0) ?> robô<?= ($robos[$hoje_d] ?? 0) === 1 ? '' : 's' ?> disfarçado<?= ($robos[$hoje_d] ?? 0) === 1 ? '' : 's' ?> barrado<?= ($robos[$hoje_d] ?? 0) === 1 ? '' : 's' ?> hoje<?= $dias > 1 && $robos_periodo ? ' · ' . num($robos_periodo) . ' no período' : '' ?></span>
 </div>
 
 <form method="get" class="np-filtros" id="filtros">
@@ -515,7 +576,8 @@ admin_inicio('Números', $admin);
   <p class="np-legenda"><span><i style="background:var(--verde)"></i>Fichas abertas</span><?php if ($tem_entradas): ?><span><i style="background:var(--amarelo)"></i>Chegaram ao site</span><?php endif ?>
     <?php if ($horas_antes): ?><span><i style="background:#c9d6ce"></i>Ontem (aberturas + chegadas)</span><?php endif ?></p>
   <div class="np-grafico" role="img" aria-label="Fichas abertas e chegadas ao site por hora, hoje">
-    <?php foreach ($serie_h as $h => [$v, $e, $o]): ?><div class="np-col<?= $h === $hora_agora ? ' hoje' : '' ?>" title="<?= $h ?>h: <?= $v ?> fichas abertas<?= $tem_entradas ? ", $e chegadas ao site" : '' ?><?= $horas_antes ? " · ontem: $o" : '' ?>">
+    <?php foreach ($serie_h as $h => [$v, $e, $o]): ?><div class="np-col<?= $h === $hora_agora ? ' hoje' : '' ?>" tabindex="0">
+      <span class="dica"><b><?= $h ?>h</b>: <?= num($v) ?> fichas abertas<?= $tem_entradas ? ' · ' . num($e) . ' chegadas ao site' : '' ?><?= $horas_antes ? ' · ontem: ' . num($o) : '' ?></span>
       <?php if ($v + $e > 0): ?><em><?= $v + $e ?></em><?php endif ?>
       <?php if ($horas_antes): ?><span class="c" style="height:<?= round(100 * $o / $max_h) ?>%"></span><?php endif ?>
       <span class="a" style="height:<?= round(100 * $v / $max_h) ?>%"></span><?php if ($tem_entradas): ?><span class="b" style="height:<?= round(100 * $e / $max_h) ?>%"></span><?php endif ?></div><?php endforeach ?>
@@ -524,24 +586,25 @@ admin_inicio('Números', $admin);
   <p class="discreto">Horário de Brasília. A coluna clara é a hora de agora; hoje ainda não acabou.
     <a href="entradas-dia.php?<?= h(http_build_query(array_filter(['dia' => $hoje_d, 'origem' => in_array($origem, ORIGENS_SITE, true) ? $origem : '', 'cidade' => $cidade]))) ?>">Relatório completo de hoje ›</a></p>
 <?php else:
-  $max_d = max(1, ...array_values(array_map(fn($d) => max($d['vis'], $d['entradas']), $serie)));
-  $n_d = count($serie); $mostrar_num = $n_d <= 31; $passo = max(1, (int)ceil($n_d / 15)); $i = 0; ?>
-  <h2>Dia a dia</h2>
+  $max_d = max(1, ...array_values(array_map(fn($d) => max($d['vis'], $d['entradas']), $serie_g)));
+  $n_d = count($serie_g); $mostrar_num = $n_d <= 31; $passo = max(1, (int)ceil($n_d / 15)); $i = 0; $semanal = $dias === 365;
+  $semana_atual = date('Y-m-d', strtotime('monday this week')); ?>
+  <h2><?= $semanal ? 'Semana a semana' : 'Dia a dia' ?></h2>
   <p class="np-legenda"><span><i style="background:var(--verde)"></i>Fichas abertas</span><?php if ($tem_entradas): ?><span><i style="background:var(--amarelo)"></i>Chegaram ao site</span><?php endif ?>
-    <span>Toque num dia para ver o relatório completo dele</span></p>
+    <span><?= $semanal ? 'Passe o mouse (ou toque) numa semana para ver os números' : 'Passe o mouse numa coluna para ver os números; clique para o relatório completo do dia' ?></span></p>
   <div class="np-grafico" role="img" aria-label="Fichas abertas e chegadas ao site por dia">
-    <?php foreach ($serie as $d => $v): ?><a class="np-col<?= $d === $hoje_d ? ' hoje' : '' ?>" href="entradas-dia.php?<?= h(http_build_query(array_filter(['dia' => $d, 'origem' => in_array($origem, ORIGENS_SITE, true) ? $origem : '', 'cidade' => $cidade]))) ?>"
-      title="<?= h(data_br($d)) ?> (<?= $dia_semana($d) ?>): <?= $v['vis'] ?> fichas abertas<?= $tem_entradas ? ', ' . $v['entradas'] . ' chegadas ao site' : '' ?>, <?= $v['toques'] ?> contatos">
+    <?php foreach ($serie_g as $d => $v): $tag = $semanal ? 'div' : 'a'; ?><<?= $tag ?> class="np-col<?= ($semanal ? $d === $semana_atual : $d === $hoje_d) ? ' hoje' : '' ?>" tabindex="0"<?php if (!$semanal): ?> href="entradas-dia.php?<?= h(http_build_query(array_filter(['dia' => $d, 'origem' => in_array($origem, ORIGENS_SITE, true) ? $origem : '', 'cidade' => $cidade]))) ?>"<?php endif ?>>
+      <span class="dica"><b><?= $semanal ? 'Semana de ' . date('d/m', strtotime($d)) : h(data_br($d)) . ' (' . $dia_semana($d) . ')' ?></b>: <?= num($v['vis']) ?> fichas abertas<?= $tem_entradas ? ' · ' . num($v['entradas']) . ' chegadas ao site' : '' ?> · <?= num($v['toques']) ?> contatos<?= $tem_aparicoes ? ' · ' . num($v['aparicoes']) . ' aparições' : '' ?></span>
       <?php if ($mostrar_num && $v['vis'] > 0): ?><em><?= num($v['vis']) ?></em><?php endif ?>
-      <span class="a" style="height:<?= round(100 * $v['vis'] / $max_d) ?>%"></span><?php if ($tem_entradas): ?><span class="b" style="height:<?= round(100 * $v['entradas'] / $max_d) ?>%"></span><?php endif ?></a><?php endforeach ?>
+      <span class="a" style="height:<?= round(100 * $v['vis'] / $max_d) ?>%"></span><?php if ($tem_entradas): ?><span class="b" style="height:<?= round(100 * $v['entradas'] / $max_d) ?>%"></span><?php endif ?></<?= $tag ?>><?php endforeach ?>
   </div>
-  <div class="np-eixo" aria-hidden="true"><?php foreach (array_keys($serie) as $d): ?><span><?= $i++ % $passo === 0 ? date('d/m', strtotime($d)) : '' ?></span><?php endforeach ?></div>
+  <div class="np-eixo" aria-hidden="true"><?php foreach (array_keys($serie_g) as $d): ?><span><?= $i++ % $passo === 0 ? date('d/m', strtotime($d)) : '' ?></span><?php endforeach ?></div>
   <?php if ($inicio_dados > $desde): ?><p class="discreto">Os números começam em <?= h(data_br($inicio_dados)) ?>; os dias antes disso ficam vazios.</p><?php endif ?>
   <details class="np-mais"><summary>Ver em tabela</summary>
     <div class="tabela"><table>
-      <tr><th>Dia</th><?php if ($tem_entradas): ?><th>Chegaram ao site</th><?php endif ?><?php if ($tem_aparicoes): ?><th>Aparições</th><?php endif ?><th>Fichas abertas</th><th>Pessoas</th><th>Contatos</th></tr>
-      <?php foreach (array_reverse($serie, true) as $d => $v): if ($d < $inicio_dados) continue; ?><tr>
-        <td><a href="entradas-dia.php?<?= h(http_build_query(array_filter(['dia' => $d, 'origem' => in_array($origem, ORIGENS_SITE, true) ? $origem : '', 'cidade' => $cidade]))) ?>"><strong><?= date('d/m', strtotime($d)) ?></strong> <?= $dia_semana($d) ?></a></td>
+      <tr><th><?= $semanal ? 'Semana de' : 'Dia' ?></th><?php if ($tem_entradas): ?><th>Chegaram ao site</th><?php endif ?><?php if ($tem_aparicoes): ?><th>Aparições</th><?php endif ?><th>Fichas abertas</th><th>Pessoas</th><th>Contatos</th></tr>
+      <?php foreach (array_reverse($serie_g, true) as $d => $v): if ($d < $inicio_dados && !($semanal && $v['vis'] + $v['entradas'] + $v['aparicoes'] > 0)) continue; ?><tr>
+        <td><?php if ($semanal): ?><strong><?= date('d/m/Y', strtotime($d)) ?></strong><?php else: ?><a href="entradas-dia.php?<?= h(http_build_query(array_filter(['dia' => $d, 'origem' => in_array($origem, ORIGENS_SITE, true) ? $origem : '', 'cidade' => $cidade]))) ?>"><strong><?= date('d/m', strtotime($d)) ?></strong> <?= $dia_semana($d) ?></a><?php endif ?></td>
         <?php if ($tem_entradas): ?><td><?= num($v['entradas']) ?></td><?php endif ?><?php if ($tem_aparicoes): ?><td><?= num($v['aparicoes']) ?></td><?php endif ?>
         <td><?= num($v['vis']) ?></td><td><?= num($v['pessoas']) ?></td><td><?= num($v['toques']) ?></td></tr><?php endforeach ?>
     </table></div>
@@ -574,6 +637,80 @@ admin_inicio('Números', $admin);
   </section>
   <?php endif ?>
 </div>
+
+<!-- 4b. mapa das chegadas ao site (19/12, igual ao do QMO) -->
+<?php if ($tem_mapa):
+  $max_uf = max(1, ...array_values($por_uf ?: [0]));
+  $max_mc = max(1, ...array_map(fn($c) => (int)$c['n'], $mapa_cid ?: [['n' => 0]]));
+  $cor_uf = function (int $n) use ($max_uf): string {
+      if (!$n) return '#ece8d6';
+      $t = sqrt($n / $max_uf); $a = [200, 236, 214]; $b = [0, 92, 56];   // verde-claro -> verde
+      return sprintf('#%02x%02x%02x', ...array_map(fn($i) => (int)round($a[$i] + ($b[$i] - $a[$i]) * $t), [0, 1, 2]));
+  };
+  [$zx1, $zy1] = mapa_ponto(-14.0, -53.3); [$zx2, $zy2] = mapa_ponto(-25.5, -39.5);   // SP e MG
+  $vb_br = '-10 -10 ' . round(MAPA_BR['w'] + 20) . ' ' . round(MAPA_BR['h'] + 20);
+  $vb_se = round($zx1) . ' ' . round($zy1) . ' ' . round($zx2 - $zx1) . ' ' . round($zy2 - $zy1);
+  $total_m = array_sum($por_uf); ?>
+<section class="np-caixa">
+  <h2>🗺️ Mapa: de onde chegam ao site</h2>
+  <p class="discreto">Chegadas ao site por estado (cor) e por cidade (bolinha), pela localização da internet de cada pessoa. Passe o mouse (ou toque) num estado ou numa bolinha.
+    No 4G a cidade às vezes aparece como a da operadora (capital ou cidade grande perto); o estado costuma acertar. O app não entra aqui.</p>
+  <?php if (!$total_m && !$fora && !$sem_lugar): ?><p class="discreto">Nenhuma chegada ao site no período.</p><?php else: ?>
+  <div class="np-mapa">
+    <div>
+      <div class="np-mapa-zoom" role="group" aria-label="Aproximar o mapa">
+        <button type="button" class="ativo" data-vb="<?= h($vb_se) ?>">SP e MG</button><button type="button" data-vb="<?= h($vb_br) ?>">Brasil</button>
+      </div>
+      <div class="np-mapa-caixa" id="mapa-br">
+        <svg viewBox="<?= h($vb_se) ?>" role="img" aria-label="Mapa do Brasil com as chegadas ao site por estado e cidade">
+          <?php foreach (MAPA_UF as $uf => [$nome, $d, $cx, $cy]): $n = $por_uf[$uf] ?? 0; ?>
+            <path d="<?= $d ?>" fill="<?= $cor_uf($n) ?>" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="uf-mapa" data-dica="<?= h($nome . ': ' . num($n) . ' chegada' . ($n === 1 ? '' : 's')) ?>"></path>
+          <?php endforeach ?>
+          <?php foreach (array_reverse($mapa_cid) as $c): [$x, $y] = mapa_ponto((float)$c['lat'], (float)$c['lon']); ?>
+            <circle cx="<?= round($x, 1) ?>" cy="<?= round($y, 1) ?>" r="<?= round(2 + 7 * sqrt($c['n'] / $max_mc), 1) ?>" fill="#f7c600" fill-opacity=".9" stroke="#10261b" stroke-width="1" vector-effect="non-scaling-stroke" class="uf-mapa" data-dica="<?= h($c['cidade'] . ' (' . $c['uf'] . '): ' . num((int)$c['n']) . ' chegada' . ((int)$c['n'] === 1 ? '' : 's')) ?>"></circle>
+          <?php endforeach ?>
+          <?php foreach (MAPA_UF as $uf => [$nome, $d, $cx, $cy]): if (empty($por_uf[$uf])) continue; $escuro = $por_uf[$uf] / $max_uf > 0.35; ?>
+            <text x="<?= $cx ?>" y="<?= $cy ?>" text-anchor="middle" font-size="13" font-weight="800" fill="<?= $escuro ? '#fff' : '#10261b' ?>" stroke="<?= $escuro ? '#005c38' : '#fff' ?>" stroke-width="3" paint-order="stroke" pointer-events="none"><?= $uf ?></text>
+          <?php endforeach ?>
+        </svg>
+        <div id="mapa-dica" hidden></div>
+      </div>
+      <div class="np-leg-mapa"><span><i style="background:#c8ecd6"></i>poucas</span><span><i style="background:#005c38"></i>muitas chegadas</span><span><i style="background:#f7c600;border-radius:50%;border:1px solid #10261b"></i>cidade</span></div>
+    </div>
+    <div>
+      <p class="np-sub" style="margin-top:0">Estados</p>
+      <?= $barras(array_map(fn($uf, $n) => [h(MAPA_UF[$uf][0] ?? $uf), $n], array_keys(array_slice($por_uf, 0, 8, true)), array_slice($por_uf, 0, 8, true))) ?>
+      <p class="np-sub">Cidades</p>
+      <?= $barras(array_map(fn($c) => [h($c['cidade'] . ' (' . $c['uf'] . ')'), (int)$c['n']], array_slice($mapa_cid, 0, 10)), 'amarela') ?>
+      <?php if ($fora || $sem_lugar): ?><p class="discreto" style="margin-top:12px">
+        <?php if ($fora): ?><b>Fora do Brasil:</b> <?= h(implode(', ', array_map(fn($f) => $f['pais'] . ' ' . $f['n'], $fora))) ?> (até 19/12; desde então IP de fora não conta). <?php endif ?>
+        <?php if ($sem_lugar): ?><b>Sem localização:</b> <?= num($sem_lugar) ?> (chegadas de antes de 22/11 ou sem par no registro do servidor).<?php endif ?></p><?php endif ?>
+    </div>
+  </div>
+  <?php endif ?>
+  <script>
+    (function () {
+      var caixa = document.getElementById('mapa-br'); if (!caixa) return;
+      var dica = document.getElementById('mapa-dica'), svg = caixa.querySelector('svg');
+      function mostrar(e) {
+        var el = e.target.closest && e.target.closest('.uf-mapa'); if (!el) { dica.hidden = true; return; }
+        var r = caixa.getBoundingClientRect();
+        dica.textContent = el.getAttribute('data-dica'); dica.hidden = false;
+        dica.style.left = Math.min(r.width - dica.offsetWidth, Math.max(0, e.clientX - r.left - dica.offsetWidth / 2)) + 'px';
+        dica.style.top = Math.max(0, e.clientY - r.top - 40) + 'px';
+      }
+      caixa.addEventListener('mousemove', mostrar); caixa.addEventListener('click', mostrar);
+      caixa.addEventListener('mouseleave', function () { dica.hidden = true; });
+      document.querySelectorAll('.np-mapa-zoom button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          svg.setAttribute('viewBox', b.getAttribute('data-vb'));
+          document.querySelectorAll('.np-mapa-zoom button').forEach(function (x) { x.classList.toggle('ativo', x === b); });
+        });
+      });
+    })();
+  </script>
+</section>
+<?php endif ?>
 
 <!-- 5. onde há interesse -->
 <div class="np-duas">
@@ -622,6 +759,7 @@ admin_inicio('Números', $admin);
   </section>
 </div>
 
+<div class="np-duas">
 <?php if ($dias > 1 && array_sum($horas['vis']) + array_sum($horas['entradas']) > 0):
   $hs = []; foreach (range(0, 23) as $h) $hs[$h] = $horas['vis'][$h] + $horas['entradas'][$h];
   $max_hs = max(1, ...$hs); $pico = array_search(max($hs), $hs, true); ?>
@@ -629,11 +767,19 @@ admin_inicio('Números', $admin);
   <h2>Horários de mais movimento</h2>
   <p class="discreto">Fichas abertas e chegadas ao site somadas por hora do dia, no período. Pico: <strong><?= $pico ?>h às <?= $pico + 1 ?>h</strong>.</p>
   <div class="np-grafico" style="height:130px" role="img" aria-label="Movimento por hora do dia">
-    <?php foreach ($hs as $h => $n): ?><div class="np-col" title="<?= $h ?>h: <?= $n ?>"><span class="a" style="height:<?= round(100 * $n / $max_hs) ?>%"></span></div><?php endforeach ?>
+    <?php foreach ($hs as $h => $n): ?><div class="np-col" tabindex="0"><span class="dica"><b><?= $h ?>h</b>: <?= num($horas['vis'][$h]) ?> fichas abertas<?= $tem_entradas ? ' · ' . num($horas['entradas'][$h]) . ' chegadas' : '' ?></span><span class="a" style="height:<?= round(100 * $n / $max_hs) ?>%"></span></div><?php endforeach ?>
   </div>
   <div class="np-eixo horas" aria-hidden="true"><?php foreach (range(0, 23) as $h): ?><span><?= $h ?><i>h</i></span><?php endforeach ?></div>
 </section>
 <?php endif ?>
+<?php if ($aparelhos): ?>
+<section class="np-caixa">
+  <h2>📱 Aparelho de quem chega ao site</h2>
+  <p class="discreto">Chegadas ao site por tipo de aparelho (pelo navegador). O app é sempre celular e não entra aqui.</p>
+  <?= $barras(array_map(fn($a, $n) => [['celular' => '📱 Celular', 'computador' => '💻 Computador', 'tablet' => '📟 Tablet'][$a] ?? h($a), $n], array_keys($aparelhos), $aparelhos)) ?>
+</section>
+<?php endif ?>
+</div>
 
 <?php if ($paginas): ?>
 <section class="np-caixa">
@@ -707,7 +853,8 @@ admin_inicio('Números', $admin);
       <dt>Fichas abertas e pessoas</dt><dd>Quem reabre a mesma ficha em menos de 30 min não conta de novo. Pessoas = pessoas diferentes por dia, somadas no período.</dd>
       <dt>Contatos</dt><dd>Toques em WhatsApp, ligar, mapa, site e Instagram. Compartilhar a ficha aparece à parte.</dd>
       <dt>Origem</dt><dd>No app, é a lista onde a pessoa tocou (busca, área, início…). No site, de onde ela chegou (Google, redes, Acha Fácil, digitou o endereço…). Os contatos feitos no app não se separam por lista.</dd>
-      <dt>Quem não conta</dt><dd>Robôs (buscadores, teste da Google Play, varreduras) e a equipe: quem está no admin, conta de admin no app ou no site, o navegador que já abriu o admin e o IP que abriu o admin nas últimas 3 horas.</dd>
+      <dt>Quem não conta</dt><dd>Robôs (buscadores, teste da Google Play, varreduras, indexador da Meta; desde 19/12 também Chrome de computador Linux e qualquer IP de fora do Brasil, que eram um robô em proxy residencial) e a equipe: quem está no admin, conta de admin no app ou no site, o navegador que já abriu o admin e o IP que abriu o admin nas últimas 3 horas.</dd>
+      <dt>Mapa e aparelho</dt><dd>Só as chegadas ao site, pelo IP de quem abriu a página (o IP não é guardado, só o estado e a cidade). As de 22/11 a 18/12 foram preenchidas pelo registro do servidor.</dd>
       <dt>Comparação</dt><dd>A seta compara com o período de mesmo tamanho logo antes (em "Hoje", com o dia inteiro de ontem). Os números começam em <?= h(data_br($inicio_dados)) ?>.</dd>
     </dl>
   </details>

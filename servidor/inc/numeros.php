@@ -60,25 +60,65 @@ function ip_da_microsoft(string $ip): bool {
     }
     return false;
 }
-function e_robo(): bool {
+function e_robo(): bool { return e_robo_motivo() !== null; }
+/** Por que é robô (null = gente). 'disfarcado' = navegador de verdade rodando o JavaScript (contado em robos_barrados). */
+function e_robo_motivo(): ?string {
+    static $r = [];
+    $chave = ip() . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (!array_key_exists($chave, $r)) $r[$chave] = e_robo_calcular();
+    return $r[$chave];
+}
+function e_robo_calcular(): ?string {
     $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
     // 22/11 (passo 46): o próprio servidor (testes feitos daqui, mesmo fingindo ser celular) nunca conta
-    if (in_array(ip(), ['127.0.0.1', '::1', (string)($_SERVER['SERVER_ADDR'] ?? '-')], true)) return true;
+    if (in_array(ip(), ['127.0.0.1', '::1', (string)($_SERVER['SERVER_ADDR'] ?? '-')], true)) return 'servidor';
     if ($ua === '' || preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|curl|wget|python|httpclient|headless|lighthouse|'
-        . 'mediapartners|adsbot|googleother|google-|playstore-google|privacy preserving prefetch/i', $ua)) return true;
+        . 'mediapartners|adsbot|googleother|google-|playstore-google|privacy preserving prefetch|indexer|meta-externalagent/i', $ua)) return 'nome';
     // 22/11: robô de anúncios/varredura em servidores (OVH) com Chrome 102 de 2022 no Windows, que roda o JavaScript e
     // manda a entrada de outro IP. Navegador de verdade se atualiza sozinho: Chrome/Edge abaixo do 140 = robô (22/11: subiu de 120 para 140 por
     // causa de um robô com Chrome 131 num servidor da Hetzner; as pessoas de verdade chegam com 155 a 158).
-    if (preg_match('/(?:Chrome|Edg)\/(\d+)\./', $ua, $m) && (int)$m[1] < 140) return true;
+    if (preg_match('/(?:Chrome|Edg)\/(\d+)\./', $ua, $m) && (int)$m[1] < 140) return 'disfarcado';
     // 21/11: teste automático da Google Play (pre-launch report): o app de verdade (okhttp) rodando em celulares dos
     // servidores do Google; pesquisava, abria fichas e ligava avisos como se fosse gente
-    if (stripos($ua, 'okhttp') !== false && preg_match('/^(108\.177\.|66\.249\.|74\.125\.|64\.233\.|209\.85\.|172\.217\.|142\.25[01]\.|216\.58\.|173\.194\.)/', ip())) return true;
+    if (stripos($ua, 'okhttp') !== false && preg_match('/^(108\.177\.|66\.249\.|74\.125\.|64\.233\.|209\.85\.|172\.217\.|142\.25[01]\.|216\.58\.|173\.194\.)/', ip())) return 'google-play';
     // 24/11: antivírus de e-mail da Microsoft (Outlook/Hotmail/Office 365, "Links Seguros") abre todos os links do e-mail em
     // segundos, com Chrome de verdade no Windows, de dentro do Azure (72.153., 135.232. ...). Gente não navega de lá.
-    if (ip_da_microsoft(ip())) return true;
+    if (ip_da_microsoft(ip())) return 'microsoft';
     // 16/11: robô do AdSense que se passa por Chrome no Windows, vindo dos servidores do Google
     // (rate-limited-proxy-74-125-*.google.com), sem Referer. Contava como "entrou direto" e inflou o dia 15/11.
-    return empty($_SERVER['HTTP_REFERER']) && preg_match('/^(74\.125\.(20[89]|21\d)|66\.249\.(6[4-9]|[7-9]\d))\./', ip()) === 1;
+    if (empty($_SERVER['HTTP_REFERER']) && preg_match('/^(74\.125\.(20[89]|21\d)|66\.249\.(6[4-9]|[7-9]\d))\./', ip()) === 1) return 'adsense';
+    // 19/12: robô com Chrome 156 de computador Linux, cada visita de um IP diferente (proxy residencial: EUA, Argentina,
+    // Paquistão, Rússia... e alguns do Brasil), sem Referer, uma ficha só, sem baixar imagem nem CSS, de madrugada também.
+    // Rodava o JavaScript: inflou 16, 18 e 19/12 (63 e 89 "chegadas", 783 e 1.254 aparições). Gente que procura comércio
+    // na região não usa Chrome em Linux de computador (Android e Chromebook não entram aqui).
+    if (preg_match('/X11; Linux (x86_64|i686)/', $ua) && !preg_match('/Android|CrOS/', $ua) && preg_match('/Chrome\//', $ua)) return 'disfarcado';
+    // 19/12: o site é de cidades de SP e MG: IP de fora do Brasil não conta (o pré-carregamento do Chrome vem dos servidores
+    // do Google nos EUA, mas quem abre a página é a pessoa: esse fica de fora da regra).
+    if (!e_pre_carregamento()) {
+        require_once __DIR__ . '/geo.php';
+        $pais = geo_lugar(ip())['pais'];
+        if ($pais !== null && $pais !== 'BR') return 'disfarcado';
+    }
+    return null;
+}
+
+/** 19/12: robôs que se passam por navegador e foram barrados, por dia (arquivo robos-barrados.json, guarda 60 dias). */
+function robo_barrado_contar(): void {
+    $arq = config()['dados_dir'] . '/robos-barrados.json';
+    $f = @fopen($arq, 'c+');
+    if (!$f) return;
+    if (flock($f, LOCK_EX)) {
+        $j = json_decode((string)stream_get_contents($f), true) ?: [];
+        $j[hoje()] = ($j[hoje()] ?? 0) + 1;
+        $j = array_filter($j, fn($d) => $d >= date('Y-m-d', strtotime('-60 days')), ARRAY_FILTER_USE_KEY);
+        ftruncate($f, 0); rewind($f); fwrite($f, json_encode($j));
+        flock($f, LOCK_UN);
+    }
+    fclose($f);
+}
+function robos_barrados(): array {
+    $j = json_decode((string)@file_get_contents(config()['dados_dir'] . '/robos-barrados.json'), true);
+    return is_array($j) ? $j : [];
 }
 
 // ---------- a equipe não entra nos números (21/11, passo 31, pedido do usuário) ----------
@@ -187,7 +227,11 @@ function registrar_entrada_site(string $pagina, ?string $cidade = null): string 
     $cookie = (string)($_COOKIE['af_origem'] ?? '');
     $cookie = isset(ORIGENS[$cookie]) && in_array($cookie, ORIGENS_SITE, true) ? $cookie : '';
     $origem = $de_fora ?? ($cookie ?: 'direto');
-    if (nao_contar()) return $origem;
+    if (nao_contar()) {
+        // 19/12: robô disfarçado de navegador chegando (1ª página dele): anota para o admin ver que o filtro está agindo
+        if (e_robo_motivo() === 'disfarcado' && ($de_fora !== null ? $de_fora !== $cookie : $cookie === '') && http_response_code() === 200) robo_barrado_contar();
+        return $origem;
+    }
     if ($cidade !== null && $cidade !== '') entrada_dar_cidade($cidade);
     // entrada nova = veio de fora (e não é recarga da mesma entrada) ou chegou sem Referer e sem cookie
     $entrada = $de_fora !== null ? $de_fora !== $cookie : $cookie === '';
@@ -226,7 +270,13 @@ function gravar_entrada(array $d): void {
             ON DUPLICATE KEY UPDATE total = total + 1', [$d['origem'], $d['caminho'], $d['pagina'], $cid]);
     } catch (PDOException) {}   // mudança 022 ainda não aplicada: só não conta
     try {   // data e hora (mudança 023); pre = 2: pré-carregada pelo Chrome e aberta de verdade (027)
-        if (pre_carregamento_pronto()) q('INSERT INTO entradas_hora (quando, origem, caminho, pagina, cidade, pre) VALUES (NOW(), ?, ?, ?, ?, ?)',
+        if (entradas_lugar_prontas()) {   // 19/12 (mudança 051): lugar pelo IP e aparelho, para o mapa de Números
+            require_once __DIR__ . '/geo.php';
+            $g = geo_lugar(ip());
+            q('INSERT INTO entradas_hora (quando, origem, caminho, pagina, cidade, pre, pais, uf, cidade_ip, lat, lon, aparelho) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$d['origem'], $d['caminho'], $d['pagina'], $cid, $d['pre'] ? 2 : 0, $g['pais'], $g['uf'], $g['cidade'], $g['lat'], $g['lon'],
+                 geo_aparelho((string)($_SERVER['HTTP_USER_AGENT'] ?? ''))]);
+        } elseif (pre_carregamento_pronto()) q('INSERT INTO entradas_hora (quando, origem, caminho, pagina, cidade, pre) VALUES (NOW(), ?, ?, ?, ?, ?)',
             [$d['origem'], $d['caminho'], $d['pagina'], $cid, $d['pre'] ? 2 : 0]);
         else q('INSERT INTO entradas_hora (quando, origem, caminho, pagina, cidade) VALUES (NOW(), ?, ?, ?, ?)',
             [$d['origem'], $d['caminho'], $d['pagina'], $cid]);
@@ -248,6 +298,12 @@ function entrada_dar_cidade(string $cidade): void {
     if (!headers_sent()) setcookie('lf_sc', '', ['expires' => time() - 3600, 'path' => '/', 'samesite' => 'Lax',
         'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true]);
     unset($_COOKIE['lf_sc']);
+}
+
+/** A mudança 051 (lugar e aparelho das chegadas, 19/12) já foi aplicada? */
+function entradas_lugar_prontas(): bool {
+    static $ok = null;
+    try { return $ok ??= (bool)valor("SELECT 1 FROM migracoes WHERE nome = '051-entradas-lugar.sql'"); } catch (PDOException) { return $ok = false; }
 }
 
 /** A mudança 022 (entradas no site) já foi aplicada? */
