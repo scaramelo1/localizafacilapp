@@ -721,3 +721,14 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     e quadro Aparelho. Lugar pelo IP na base DB-IP do QMO (inc/geo.php, leitor em inc/maxmind; o IP não é guardado);
     mudança 051 (entradas_hora: pais, uf, cidade_ip, lat, lon, aparelho), preenchida de 22/11 a 19/12 pelo log.
     Chegadas antigas de fora do Brasil (EUA 32, Irlanda 11, Holanda 6...) ficaram na história; apagar só se o usuário pedir.
+102. ✅ Espírito Santo do Pinhal (SP) e São José do Rio Pardo (SP) nas ondas (23/12, pedido do usuário): 7ª e 8ª cidades,
+    vizinhas de São João. Cidade (ordem 8 e 9) e fichas ativas copiadas do acha_facil (mesmos ids, colunas em comum; vieram
+    sem donos, fotos nem e-mails): Pinhal 2.000, Rio Pardo 2.293. Seguem a onda geral (sem registro em google-ondas.json):
+    entraram já com 700 cada (onda 5), 850 na sexta 25/12. Fila depois disso: Pinhal ~0, Rio Pardo ~266.
+    limpar-enderecos.php: 32 endereços quebrados tirados (plus code, "Zap ( 27", "Rua Dr"...). juntar-repetidas.php: 2 juntadas
+    (Auto Escola Pinhal, Parada Certa Conveniência). Conferido no ar: páginas das cidades sem noindex, sitemaps com 700
+    fichas cada e entrada no sitemap.xml. Backup: /var/lib/guia-novo/backups/antes-pinhal-rio-pardo-2026-12-23.sql.gz.
+    Contexto: chegadas do Google paradas em ~35/semana desde 30/11; ver em ~2 semanas se as duas trazem visitas antes de
+    pôr outras vizinhas (Casa Branca, Guaxupé, Andradas, Caconde, Águas da Prata, Divinolândia, Santo Antônio do Jardim).
+    ⬜ usuário: robô Dados pelo site (--cidade=espirito-santo-do-pinhal e --cidade=sao-jose-do-rio-pardo) e revisão em
+    /admin/dados-site.php; Sobre/Horário pelo site; reenviar o sitemap no Search Console.
