@@ -742,3 +742,33 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     as que só abrem em feriado. Sem "aberto agora" no quadro (página em cache); o selo do cartão já mostra.
     Atenção: as 7 Drogal têm o mesmo horário (07h-23h todos os dias), provavelmente o horário geral da rede.
     ⬜ usuário: dizer outras 24h que conhecer; robô Horário pelo site nas farmácias (45 sem horário).
+
+104. 🟡 E-mails pelo Brevo com o domínio (25/12, pedido do usuário; ideia C da análise de 25/12: o Gmail barrou a prospecção).
+    Código pronto em servidor/inc/email.php (backup inc/email.php.antes-brevo-20261225.bak): com brevo_usuario + brevo_chave
+    em /etc/guia-novo/config.php, tudo sai por ssl://smtp-relay.brevo.com:465 (a VPS não sai pela 587, testado), "De"
+    email_remetente (padrão contato@localizafacilapp.com.br), "Responder" para o Gmail (email_responder, padrão smtp_usuario;
+    o domínio não tem MX), limite 270/dia (grátis do Brevo = 300). Sem as chaves, continua pelo Gmail. Admin > E-mails mostra
+    o serviço em uso. DNS do domínio fica no Registro.br (a.sec.dns.br); hoje não há SPF/DKIM/DMARC.
+    ✅ 25/12: DNS no Registro.br publicado (brevo-code, DKIM brevo1/brevo2, DMARC p=none); chave SMTP "Localiza Facil VPS"
+    (vence 25/12/2027) + login cacc89001@smtp-brevo.com no config (backup config.php.antes-brevo-20261225.bak); login
+    testado OK e LIGADO. 1º teste (id 2257) aceito pelo Brevo 18:12 mas não chegou no Gmail na hora: conferir Brevo >
+    Transacional > Logs e se o domínio foi Autenticado no Brevo. → era isso: depois de Autenticar o domínio e cadastrar o
+    remetente contato@localizafacilapp.com.br (Verificado, DKIM e DMARC ok), o teste 4 (21:24) chegou com o remetente
+    certo, na aba Promoções. Os testes 2 e 3 vieram como contato@13290633.brevosend.com (Brevo leva uns minutos).
+    Brevo troca os links por rastreio dele (sendibt3.com); funciona, dá para desligar. Prospecção segue PAUSADA.
+    ⬜ depois: pôr no config, mandar teste, conferir no Gmail "mostrar original" (SPF/DKIM PASS) e religar a prospecção
+    (apagar dados/emails-equipe-pausados), começando devagar (aquecer: ~50/dia na 1ª semana).
+    ✅ 25/12 19:37 (pedido do usuário: "religar e ir devagar a partir de hoje"; opção 2 aprovada): os 552 da fila do lote 18
+    (texto de 07/12 com os planos) trocados por um lembrete curto SEM planos, aprovado pelo usuário: assunto
+    "{comercio}: sua página no Localiza Fácil App" (backup da fila em /root/emails-fila-antes-lembrete-20261225.sql).
+    Os 552 já tinham recebido o convite de 27/11 ou 01/12. Nenhum tinha dono. Pausa desligada (arquivo renomeado para
+    /var/lib/guia-novo/emails-equipe-pausados.desligado-20261225; para pausar de novo, voltar o nome). Aquecimento
+    automático em email_limite_dia(): 50/dia até 31/12, 120/dia de 01/01 a 07/01, 270/dia desde 08/01
+    (email_aquecer_desde no config muda a data; email_limite_dia no config fixa um número).
+104. ✅ Sobre pelo site de Pinhal e Rio Pardo revisados (25/12, pedido do usuário: "aceite todos os que batem com o comércio").
+    397 pendentes lidos um a um: 287 aprovados (resumidos em até ~180 letras, sem acrescentar nada), 105 recusados com o
+    motivo (texto genérico de rede nacional, plataforma de loja/reserva, outra cidade, modelo de site, sem texto útil) e 5
+    deixados pendentes por dúvida (Plural Pinhal, Cave Barthô e as 3 Pinhalense). Gravado como admin 2, igual ao painel.
+    Cópias antes: /root/localiza-sobre-site-antes-20261225.sql e /root/localiza-fichas-sobre-antes-20261225.tsv.
+    Atenção: entre os 238 aprovados de Mococa em 01/12 há textos errados no ar (Espeto Dois Irmãos = texto de portal de
+    notícias; Xicaracheia = café da Mooca; Puket e Conselho de Odontologia = texto da rede). ⬜ revisar se o usuário pedir.
