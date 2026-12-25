@@ -26,11 +26,12 @@ const URGENTES = [
     ],
     'farmacias' => [
         'nome' => 'Farmácias', 'icone' => '💊',
-        'titulo' => 'Farmácias em {c}: WhatsApp e telefone',
+        'titulo' => 'Farmácias em {c}: 24 horas, domingo e WhatsApp',
         'h1' => 'Farmácias e drogarias',
-        'lead' => 'Precisa de remédio? Chame a farmácia de {c} no WhatsApp e pergunte se entrega.',
+        'lead' => 'Precisa de remédio? Veja a farmácia 24 horas e as que abrem no domingo em {c}, e chame no WhatsApp.',
         'texto' => 'Farmácias, drogarias e farmácias de manipulação de {c}. Muitas fazem entrega: pergunte pelo WhatsApp antes de sair de casa. Para a farmácia de plantão no feriado, ligue antes para confirmar.',
         'tipos' => ['Farmácia', 'Drogaria', 'Farmácia de homeopatia', 'Farmácia de manipulação'],
+        'topo' => 'urgente_topo_farmacias',   // 25/12: 24 horas e domingo/feriado no topo (pelos horários das fichas)
     ],
     'lanche-e-pizza' => [
         'nome' => 'Lanche e pizza', 'icone' => '🍕',
@@ -130,6 +131,7 @@ function web_pagina_urgente(string $cidade, array $u): void {
     <?= web_form_busca($cidade) ?>
   </div></section>
 
+  <?= !empty($u['topo']) ? ($u['topo'])($cidade) : '' ?>
   <section class="branco lista-web"><div class="conteudo">
     <?php if ($itens): ?>
       <p class="discreto"><?= web_qtd(count($itens), 'lugar', 'lugares') ?><?= $com_whats ? ", $com_whats com WhatsApp" : '' ?>. Destaque e quem tem WhatsApp aparecem primeiro; os outros mudam de lugar todo dia.</p>
@@ -154,4 +156,26 @@ document.querySelectorAll('.urg-acoes [data-contato]').forEach(function (a) {
 </script>
 <?php
     pagina_fim();
+}
+
+/**
+ * 25/12/2026 (pedido do usuário: "tem farmácias 24h na cidade, veja nas fichas"): topo da página de farmácias.
+ * Pelos horários das fichas (web_farmacias): 24 horas, depois as que abrem no domingo, depois as que abrem no feriado.
+ * Sem "aberto agora" aqui porque a página fica em cache; o selo de cada cartão já mostra isso.
+ */
+function urgente_topo_farmacias(string $cidade): string {
+    $nome = CIDADES[$cidade][0];
+    $f = web_farmacias($cidade);
+    $feriado = array_values(array_filter(web_com_horario($cidade, WEB_TIPOS_FARMACIA),
+        fn($p) => !web_e_24h($p['h']) && !web_abre_domingo($p['h']) && in_array($p['h']['fer']['sit'] ?? '', ['aberto', '24h'], true)));
+    $html = '';
+    if ($f['24h']) $html .= '<h2>🕐 Farmácia 24 horas em ' . h($nome) . '</h2><p class="intro">'
+        . (count($f['24h']) > 1 ? 'Informaram' : 'Informou') . ' atendimento 24 horas, todos os dias. Antes de ir, confirme pelo telefone.</p>'
+        . web_cartoes($f['24h'], 'site_lista');
+    else $html .= '<h2>🕐 Farmácia 24 horas em ' . h($nome) . '</h2><p class="intro">Nenhuma farmácia de ' . h($nome)
+        . ' informou atendimento 24 horas no Localiza Fácil até agora. Para a farmácia de plantão, ligue antes.</p>';
+    if ($f['domingo']) $html .= '<h2>Abrem no domingo</h2><p class="intro">Pelo horário informado pela farmácia.</p>' . web_cartoes(array_slice($f['domingo'], 0, 8), 'site_lista');
+    if ($feriado) $html .= '<p class="intro">Abrem também nos feriados: ' . web_nomes_links($feriado, 8) . '.</p>';
+    if (!$f['24h'] && !$f['domingo'] && !$feriado) return '';
+    return '<section><div class="conteudo">' . $html . '</div></section>';
 }

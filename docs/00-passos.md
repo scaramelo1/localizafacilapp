@@ -732,3 +732,13 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     pôr outras vizinhas (Casa Branca, Guaxupé, Andradas, Caconde, Águas da Prata, Divinolândia, Santo Antônio do Jardim).
     ⬜ usuário: robô Dados pelo site (--cidade=espirito-santo-do-pinhal e --cidade=sao-jose-do-rio-pardo) e revisão em
     /admin/dados-site.php; Sobre/Horário pelo site; reenviar o sitemap no Search Console.
+103. ✅ Farmácia 24 horas em São João (25/12, pedido do usuário: "tem farmácias 24h na cidade, veja nas fichas").
+    Só 10 das 55 farmácias/drogarias de São João tinham horário e nenhuma era 24h. Droga Raia da Av. Dona Gertrudes, 99
+    (ficha 46412, sem dono) marcada como 24 horas todos os dias, informado pelo usuário (cópia antes:
+    /root/localiza-ficha-46412-antes-24h-20261225.sql). A pergunta "Tem farmácia 24 horas em São João?" e o quadro
+    "Farmácias 24 horas" da página da cidade passaram a responder "Sim: Droga Raia".
+    Página /sao-joao-da-boa-vista/farmacias/: título "Farmácias em {c}: 24 horas, domingo e WhatsApp" e quadro no topo
+    (urgente_topo_farmacias em inc/urgentes.php; chave 'topo' em URGENTES): 24 horas, depois as que abrem no domingo, depois
+    as que só abrem em feriado. Sem "aberto agora" no quadro (página em cache); o selo do cartão já mostra.
+    Atenção: as 7 Drogal têm o mesmo horário (07h-23h todos os dias), provavelmente o horário geral da rede.
+    ⬜ usuário: dizer outras 24h que conhecer; robô Horário pelo site nas farmácias (45 sem horário).
