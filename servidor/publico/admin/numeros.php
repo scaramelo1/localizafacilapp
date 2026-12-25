@@ -426,6 +426,9 @@ admin_inicio('Números', $admin);
   #mapa-dica { position: absolute; z-index: 10; background: var(--texto); color: #fff; font-size: .8rem; font-weight: 700; border-radius: 10px; padding: 5px 10px; pointer-events: none; white-space: nowrap; }
   .np-mapa-zoom { display: flex; gap: 6px; margin-bottom: 6px; }
   .np-mapa-zoom button { font: inherit; font-size: .82rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--borda); background: var(--creme); cursor: pointer; color: var(--texto); }
+  .np-mapa-zoom .np-zoom-mais { padding: 4px 11px; min-width: 34px; }
+  .np-mapa-caixa svg { touch-action: none; cursor: grab; }
+  .np-mapa-caixa svg.arrastando { cursor: grabbing; }
   .np-mapa-zoom button.ativo { background: var(--verde); border-color: var(--verde); color: #fff; }
   .np-leg-mapa { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; color: var(--texto2); margin-top: 6px; }
   .np-leg-mapa i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
@@ -650,6 +653,9 @@ admin_inicio('Números', $admin);
   [$zx1, $zy1] = mapa_ponto(-14.0, -53.3); [$zx2, $zy2] = mapa_ponto(-25.5, -39.5);   // SP e MG
   $vb_br = '-10 -10 ' . round(MAPA_BR['w'] + 20) . ' ' . round(MAPA_BR['h'] + 20);
   $vb_se = round($zx1) . ' ' . round($zy1) . ' ' . round($zx2 - $zx1) . ' ' . round($zy2 - $zy1);
+  // 25/12 (pedido do usuário: "as bolas ficam uma em cima da outra"): botão Região, perto das cidades do Localiza
+  [$rx1, $ry1] = mapa_ponto(-20.6, -48.6); [$rx2, $ry2] = mapa_ponto(-23.5, -45.4);
+  $vb_rg = round($rx1, 1) . ' ' . round($ry1, 1) . ' ' . round($rx2 - $rx1, 1) . ' ' . round($ry2 - $ry1, 1);
   $total_m = array_sum($por_uf); ?>
 <section class="np-caixa">
   <h2>🗺️ Mapa: de onde chegam ao site</h2>
@@ -659,18 +665,19 @@ admin_inicio('Números', $admin);
   <div class="np-mapa">
     <div>
       <div class="np-mapa-zoom" role="group" aria-label="Aproximar o mapa">
-        <button type="button" class="ativo" data-vb="<?= h($vb_se) ?>">SP e MG</button><button type="button" data-vb="<?= h($vb_br) ?>">Brasil</button>
+        <button type="button" data-vb="<?= h($vb_rg) ?>">Região</button><button type="button" class="ativo" data-vb="<?= h($vb_se) ?>">SP e MG</button><button type="button" data-vb="<?= h($vb_br) ?>">Brasil</button>
+        <button type="button" class="np-zoom-mais" data-zoom="0.6" aria-label="Aproximar">+</button><button type="button" class="np-zoom-mais" data-zoom="1.6" aria-label="Afastar">−</button>
       </div>
       <div class="np-mapa-caixa" id="mapa-br">
-        <svg viewBox="<?= h($vb_se) ?>" role="img" aria-label="Mapa do Brasil com as chegadas ao site por estado e cidade">
+        <svg viewBox="<?= h($vb_se) ?>" data-vb-base="<?= h($vb_se) ?>" role="img" aria-label="Mapa do Brasil com as chegadas ao site por estado e cidade">
           <?php foreach (MAPA_UF as $uf => [$nome, $d, $cx, $cy]): $n = $por_uf[$uf] ?? 0; ?>
             <path d="<?= $d ?>" fill="<?= $cor_uf($n) ?>" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="uf-mapa" data-dica="<?= h($nome . ': ' . num($n) . ' chegada' . ($n === 1 ? '' : 's')) ?>"></path>
           <?php endforeach ?>
           <?php foreach (array_reverse($mapa_cid) as $c): [$x, $y] = mapa_ponto((float)$c['lat'], (float)$c['lon']); ?>
-            <circle cx="<?= round($x, 1) ?>" cy="<?= round($y, 1) ?>" r="<?= round(2 + 7 * sqrt($c['n'] / $max_mc), 1) ?>" fill="#f7c600" fill-opacity=".9" stroke="#10261b" stroke-width="1" vector-effect="non-scaling-stroke" class="uf-mapa" data-dica="<?= h($c['cidade'] . ' (' . $c['uf'] . '): ' . num((int)$c['n']) . ' chegada' . ((int)$c['n'] === 1 ? '' : 's')) ?>"></circle>
+            <circle cx="<?= round($x, 1) ?>" cy="<?= round($y, 1) ?>" r="<?= $r_c = round(2 + 7 * sqrt($c['n'] / $max_mc), 1) ?>" data-r="<?= $r_c ?>" fill="#f7c600" fill-opacity=".9" stroke="#10261b" stroke-width="1" vector-effect="non-scaling-stroke" class="uf-mapa" data-dica="<?= h($c['cidade'] . ' (' . $c['uf'] . '): ' . num((int)$c['n']) . ' chegada' . ((int)$c['n'] === 1 ? '' : 's')) ?>"></circle>
           <?php endforeach ?>
           <?php foreach (MAPA_UF as $uf => [$nome, $d, $cx, $cy]): if (empty($por_uf[$uf])) continue; $escuro = $por_uf[$uf] / $max_uf > 0.35; ?>
-            <text x="<?= $cx ?>" y="<?= $cy ?>" text-anchor="middle" font-size="13" font-weight="800" fill="<?= $escuro ? '#fff' : '#10261b' ?>" stroke="<?= $escuro ? '#005c38' : '#fff' ?>" stroke-width="3" paint-order="stroke" pointer-events="none"><?= $uf ?></text>
+            <text x="<?= $cx ?>" y="<?= $cy ?>" text-anchor="middle" font-size="13" data-fs="13" font-weight="800" fill="<?= $escuro ? '#fff' : '#10261b' ?>" stroke="<?= $escuro ? '#005c38' : '#fff' ?>" stroke-width="3" paint-order="stroke" pointer-events="none"><?= $uf ?></text>
           <?php endforeach ?>
         </svg>
         <div id="mapa-dica" hidden></div>
@@ -701,12 +708,65 @@ admin_inicio('Números', $admin);
       }
       caixa.addEventListener('mousemove', mostrar); caixa.addEventListener('click', mostrar);
       caixa.addEventListener('mouseleave', function () { dica.hidden = true; });
-      document.querySelectorAll('.np-mapa-zoom button').forEach(function (b) {
-        b.addEventListener('click', function () {
-          svg.setAttribute('viewBox', b.getAttribute('data-vb'));
-          document.querySelectorAll('.np-mapa-zoom button').forEach(function (x) { x.classList.toggle('ativo', x === b); });
-        });
+      // 25/12: zoom (rodinha, +/-, dois dedos) e arrastar. Bolinhas e siglas ficam do mesmo tamanho na tela,
+      // então ao aproximar as cidades vizinhas se separam.
+      var base = svg.getAttribute('data-vb-base').split(' ').map(Number);
+      var vb = svg.getAttribute('viewBox').split(' ').map(Number);
+      var botoes = document.querySelectorAll('.np-mapa-zoom button[data-vb]');
+      function aplicar(novo, botao) {
+        vb = novo;
+        svg.setAttribute('viewBox', vb.map(function (v) { return Math.round(v * 100) / 100; }).join(' '));
+        var k = Math.min(1.5, vb[2] / base[2]);
+        svg.querySelectorAll('circle[data-r]').forEach(function (c) { c.setAttribute('r', (+c.getAttribute('data-r')) * Math.max(k, 0.04)); });
+        svg.querySelectorAll('text[data-fs]').forEach(function (t) { t.setAttribute('font-size', (+t.getAttribute('data-fs')) * Math.max(k, 0.04)); t.setAttribute('stroke-width', 3 * Math.max(k, 0.04)); });
+        botoes.forEach(function (x) { x.classList.toggle('ativo', x === botao); });
+      }
+      function ponto(cx, cy) {   // posição na tela -> coordenada do mapa
+        var r = svg.getBoundingClientRect(), esc = Math.max(vb[2] / r.width, vb[3] / r.height);
+        var ox = (r.width - vb[2] / esc) / 2, oy = (r.height - vb[3] / esc) / 2;
+        return [vb[0] + (cx - r.left - ox) * esc, vb[1] + (cy - r.top - oy) * esc, esc];
+      }
+      function zoom(f, cx, cy) {
+        var largura = vb[2] * f;
+        if (largura < base[2] * 0.03 || largura > base[2] * 4) return;
+        var p = cx === undefined ? [vb[0] + vb[2] / 2, vb[1] + vb[3] / 2] : ponto(cx, cy);
+        aplicar([p[0] - (p[0] - vb[0]) * f, p[1] - (p[1] - vb[1]) * f, vb[2] * f, vb[3] * f], null);
+      }
+      botoes.forEach(function (b) { b.addEventListener('click', function () { aplicar(b.getAttribute('data-vb').split(' ').map(Number), b); }); });
+      document.querySelectorAll('.np-mapa-zoom button[data-zoom]').forEach(function (b) {
+        b.addEventListener('click', function () { zoom(+b.getAttribute('data-zoom')); });
       });
+      svg.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY < 0 ? 0.8 : 1.25, e.clientX, e.clientY); }, { passive: false });
+      var dedos = {}, inicio = null, dist0 = 0, moveu = false;
+      svg.addEventListener('pointerdown', function (e) {
+        dedos[e.pointerId] = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId);
+        inicio = [e.clientX, e.clientY, vb.slice()]; moveu = false; svg.classList.add('arrastando');
+        var ids = Object.keys(dedos);
+        if (ids.length === 2) { var a = dedos[ids[0]], b = dedos[ids[1]]; dist0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+      });
+      svg.addEventListener('pointermove', function (e) {
+        if (!dedos[e.pointerId]) return;
+        dedos[e.pointerId] = [e.clientX, e.clientY];
+        var ids = Object.keys(dedos);
+        if (ids.length === 2) {
+          var a = dedos[ids[0]], b = dedos[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (dist0 > 0 && Math.abs(d - dist0) > 4) { zoom(dist0 / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); dist0 = d; moveu = true; }
+          return;
+        }
+        if (!inicio) return;
+        var dx = e.clientX - inicio[0], dy = e.clientY - inicio[1];
+        if (!moveu && Math.hypot(dx, dy) < 4) return;
+        moveu = true; dica.hidden = true;
+        var esc = ponto(0, 0)[2];
+        aplicar([inicio[2][0] - dx * esc, inicio[2][1] - dy * esc, inicio[2][2], inicio[2][3]], null);
+      });
+      function soltar(e) {
+        delete dedos[e.pointerId];
+        if (!Object.keys(dedos).length) { inicio = null; svg.classList.remove('arrastando'); }
+        else { var id = Object.keys(dedos)[0]; inicio = [dedos[id][0], dedos[id][1], vb.slice()]; dist0 = 0; }
+      }
+      svg.addEventListener('pointerup', soltar); svg.addEventListener('pointercancel', soltar);
+      svg.addEventListener('click', function (e) { if (moveu) e.stopPropagation(); }, true);
     })();
   </script>
 </section>

@@ -772,3 +772,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Cópias antes: /root/localiza-sobre-site-antes-20261225.sql e /root/localiza-fichas-sobre-antes-20261225.tsv.
     Atenção: entre os 238 aprovados de Mococa em 01/12 há textos errados no ar (Espeto Dois Irmãos = texto de portal de
     notícias; Xicaracheia = café da Mooca; Puket e Conselho de Odontologia = texto da rede). ⬜ revisar se o usuário pedir.
+105. ✅ Zoom no mapa de Admin > Números (25/12, pedido do usuário: "as bolas estão ficando uma em cima da outra").
+    Botões Região (de Ribeirão Preto a Campinas e Poços), SP e MG, Brasil, + e −; rodinha do mouse aproxima no ponto do
+    cursor; arrastar move o mapa; dois dedos no celular. Bolinhas e siglas dos estados ficam do mesmo tamanho na tela,
+    então ao aproximar as cidades vizinhas se separam. Só JavaScript na página (publico/admin/numeros.php).
