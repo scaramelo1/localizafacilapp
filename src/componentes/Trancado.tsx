@@ -121,7 +121,7 @@ export function Trancado({ id, tipo, titulo, texto, botao }: { id: number; tipo:
           {/* 19/11: convite mais claro (a vantagem e "1 toque, sem senha") */}
           <Text style={estilos.perguntaTexto}>Quer saber quando colocarem {TEXTO_AVISO[tipo]}?</Text>
           <Text style={estilos.texto}>
-            {usuario ? 'A gente te avisa no celular assim que a informação entrar.' : 'Entre com o Google e receba o aviso no celular. É 1 toque, sem senha.'}
+            {usuario ? 'A gente te avisa no celular assim que a informação entrar.' : 'Entre na sua conta (Google ou e-mail) e receba o aviso no celular.'}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <Pressable

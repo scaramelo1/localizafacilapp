@@ -8,11 +8,11 @@ pagina_inicio('Privacidade | Localiza Fácil App', 'Quais dados o Localiza Fáci
 ?>
 <main class="documento">
   <h1>Política de privacidade</h1>
-  <p class="atualizado">Última atualização: 15 de novembro de 2026</p>
+  <p class="atualizado">Última atualização: 25 de dezembro de 2026</p>
 
   <div class="quadro">
-    <strong>Resumo:</strong> dá para usar o Localiza Fácil sem dar nenhum dado pessoal. Se você entrar com a sua conta Google, guardamos só nome, e-mail,
-    foto do perfil e o que você fizer no app (avaliações, comentários e salvos). Não vendemos dados. O <strong>app</strong> não tem anúncios; algumas páginas do <strong>site</strong>
+    <strong>Resumo:</strong> dá para usar o Localiza Fácil sem dar nenhum dado pessoal. Se você criar uma conta (com o Google ou com e-mail e senha), guardamos só nome, e-mail,
+    foto do perfil (só pelo Google) e o que você fizer no app (avaliações, comentários e salvos). Não vendemos dados. O <strong>app</strong> não tem anúncios; algumas páginas do <strong>site</strong>
     mostram anúncios do Google, que usam cookies (veja o item 4). Pode excluir tudo pelo próprio app.
   </div>
 
@@ -26,6 +26,7 @@ pagina_inicio('Privacidade | Localiza Fácil App', 'Quais dados o Localiza Fáci
     <tbody>
       <tr><td>Usar sem conta</td><td>Nenhum dado pessoal. Contamos, sem saber quem foi, quantas vezes cada perfil foi aberto e quantos toques teve em WhatsApp, ligar, Instagram e mapa.</td><td>Mostrar ao profissional o retorno do anúncio.</td></tr>
       <tr><td>Entrar com o Google</td><td>Nome, e-mail e foto do perfil, enviados pelo Google quando você escolhe entrar. Não recebemos a sua senha do Google nem outros dados da sua conta.</td><td>Entrar no app ou no site, avaliar, comentar e salvar profissionais.</td></tr>
+      <tr><td>Conta com e-mail e senha</td><td>Nome e e-mail que você digita e a senha, guardada só de forma embaralhada (ninguém da equipe consegue ver). Mandamos e-mails só para ativar a conta e para criar uma senha nova quando você pedir.</td><td>Entrar no app ou no site, avaliar, comentar e salvar profissionais.</td></tr>
       <tr><td>Cookies do site</td><td>Se você entrar no site: um cookie com um código da sua sessão (dura até 180 dias ou até você sair). Sem entrar: um cookie de 30 minutos que diz só de onde você chegou ao site (Google, redes sociais...), sem dado pessoal.</td><td>Manter você na sua conta e contar, sem saber quem foi, de onde vêm as visitas.</td></tr>
       <tr><td>Avaliar e salvar</td><td>Estrelas, comentário, data e a lista de salvos.</td><td>Mostrar as avaliações (com primeiro nome e inicial, ex.: "Maria S.") e seus salvos.</td></tr>
       <tr><td>Notificações</td><td>Só se você permitir os avisos no celular: o endereço de aviso do aparelho (um código criado pelo serviço de avisos do celular), a última cidade escolhida no app e, se você entrou, a ligação com a sua conta.</td><td>Mandar novidades do Localiza Fácil da sua cidade. Você pode desligar quando quiser nas configurações do celular; se desinstalar o app, o endereço é apagado.</td></tr>
@@ -103,14 +104,14 @@ pagina_inicio('Privacidade | Localiza Fácil App', 'Quais dados o Localiza Fáci
       <li>Toque na aba <strong>Conta</strong>, embaixo.</li>
       <li>Toque em <strong>Excluir minha conta</strong> e confirme.</li>
     </ol>
-    <p><strong>Pelo site (na hora):</strong> entre com o Google, abra <a href="<?= $base ?>/minha-conta.php">Minha conta</a>, toque em
+    <p><strong>Pelo site (na hora):</strong> entre na sua conta, abra <a href="<?= $base ?>/minha-conta.php">Minha conta</a>, toque em
       <strong>Excluir minha conta</strong>, marque a confirmação e toque no botão.</p>
     <p><strong>Ou:</strong> peça a exclusão por <?= contatos_html() ?>, informando o e-mail da conta. Respondemos em até 15 dias.</p>
     <p style="margin-bottom:0">São apagados: nome, e-mail, foto, avaliações, comentários e salvos. Nada mais fica guardado, exceto os registros de acesso que a lei obriga a manter por 6 meses.</p>
   </div>
 
   <h2>8. Segurança</h2>
-  <p>Usamos conexão segura (HTTPS), entrada pela conta Google, limite de tentativas de entrada e acesso restrito ao servidor.
+  <p>Usamos conexão segura (HTTPS), entrada pela conta Google ou com senha guardada de forma embaralhada, limite de tentativas de entrada e acesso restrito ao servidor.
   Nenhum sistema é 100% invulnerável; se acontecer um incidente que possa trazer risco a você, avisaremos e comunicaremos a ANPD.</p>
 
   <h2>9. Crianças</h2>

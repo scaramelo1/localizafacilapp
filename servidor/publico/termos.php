@@ -8,7 +8,7 @@ pagina_inicio('Termos de uso | Localiza Fácil App', 'Regras de uso do app Local
 ?>
 <main class="documento">
   <h1>Termos de uso</h1>
-  <p class="atualizado">Última atualização: 6 de dezembro de 2026</p>
+  <p class="atualizado">Última atualização: 25 de dezembro de 2026</p>
 
   <div class="quadro">
     <strong>Resumo:</strong> o Localiza Fácil é uma vitrine de profissionais e comércios de <?= h(texto_cidades()) ?>.
@@ -22,9 +22,9 @@ pagina_inicio('Termos de uso | Localiza Fácil App', 'Regras de uso do app Local
   Ao usar o app ou o site, você concorda com estes termos e com a <a href="<?= $base ?>/privacidade.php">Política de Privacidade</a>.</p>
 
   <h2>2. Usar sem conta e com conta</h2>
-  <p>Procurar, ver perfis e chamar profissionais não precisa de conta. A conta é feita com a sua conta Google (o app recebe só nome, e-mail e foto) e serve para avaliar,
+  <p>Procurar, ver perfis e chamar profissionais não precisa de conta. A conta é feita com a sua conta Google (o app recebe só nome, e-mail e foto) ou com e-mail e senha, e serve para avaliar,
   comentar e salvar profissionais. Para criar uma conta, você precisa ter 18 anos ou mais (ou autorização de pai, mãe ou responsável),
-  manter a sua conta Google protegida. Você pode excluir sua conta quando quiser, pelo app
+  manter a sua conta Google ou a sua senha protegida. Você pode excluir sua conta quando quiser, pelo app
   (aba Conta → Excluir minha conta).</p>
 
   <h2>3. Avaliações e comentários</h2>

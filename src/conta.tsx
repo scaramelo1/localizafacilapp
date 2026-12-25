@@ -12,6 +12,7 @@ import { desligarAvisos, ligarAvisos } from './avisos';
 // Entrar é só pelo Google, sem depender de o celular devolver um link para o app (isso varia entre Expo Go, APK e
 // iPhone): o app pede uma entrada ao servidor (api/google.php, acao=iniciar), abre o endereço no navegador e, enquanto
 // a pessoa entra no Google, pergunta ao servidor a cada 1,5 s (acao=verificar) até receber a sessão. Aí fecha o navegador.
+// Desde o passo 106 (25/12) também entra com e-mail e senha (api/senha.php; a conta nova só vale depois do link do e-mail).
 const CHAVE_TOKEN = 'token';
 const CHAVE_USUARIO = 'usuario';
 
@@ -19,6 +20,12 @@ interface ContextoConta {
   usuario: Usuario | null;
   /** Abre o Google. true = entrou; false = a pessoa fechou ou cancelou. Erro = algo deu errado (mensagem pronta). */
   entrarComGoogle: () => Promise<boolean>;
+  /** Passo 106: e-mail e senha (api/senha.php). Erro = mensagem pronta para mostrar. */
+  entrarComSenha: (email: string, senha: string) => Promise<void>;
+  /** Cria a conta; devolve o aviso "mandamos um e-mail" (a conta funciona depois do link). */
+  criarConta: (nome: string, email: string, senha: string) => Promise<string>;
+  /** Manda o link de criar senha nova; devolve o aviso. */
+  esqueciSenha: (email: string) => Promise<string>;
   sair: () => Promise<void>;
   excluirConta: () => Promise<void>;
 }
@@ -188,6 +195,18 @@ export function ProvedorConta({ children }: { children: ReactNode }) {
         }
         // continua pendente: se a pessoa terminar no navegador depois, a conferência ao voltar para o app pega
         return false;
+      },
+      async entrarComSenha(email, senha) {
+        const r = await chamar<Sessao>('senha.php', 'POST', { acao: 'entrar', email: email.trim(), senha });
+        guardar(r.token, r.usuario);
+      },
+      async criarConta(nome, email, senha) {
+        const r = await chamar<{ mensagem: string }>('senha.php', 'POST', { acao: 'cadastrar', nome: nome.trim(), email: email.trim(), senha });
+        return r.mensagem;
+      },
+      async esqueciSenha(email) {
+        const r = await chamar<{ mensagem: string }>('senha.php', 'POST', { acao: 'esqueci', email: email.trim() });
+        return r.mensagem;
       },
       async sair() {
         await desligarAvisos();

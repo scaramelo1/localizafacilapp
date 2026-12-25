@@ -878,3 +878,13 @@ body.sem-rolagem { overflow: hidden; }
 /* 12/12 (passo 100): páginas de busca urgente, WhatsApp e Ligar embaixo do cartão */
 .cc .urg-acoes { display: flex; gap: 8px; margin: 6px 0 0; }
 .cc .urg-acoes a { display: inline-flex; flex: 1; justify-content: center; height: auto; border: 0; padding: 9px 12px; border-radius: 999px; }
+
+/* passo 106 (25/12): página Entrar com e-mail e senha */
+.entrar .botao-google { width: 100%; }
+.entrar-ou { display: flex; align-items: center; gap: 12px; color: var(--texto2); font-weight: 700; margin: 22px 0 8px; }
+.entrar-ou::before, .entrar-ou::after { content: ""; flex: 1; border-top: 2px solid var(--borda); }
+.entrar-abas { display: flex; gap: 6px; margin: 12px 0 4px; border-bottom: 2px solid var(--borda); }
+.entrar-abas a { padding: 10px 16px; font-weight: 800; color: var(--texto2); text-decoration: none; border-bottom: 4px solid transparent; margin-bottom: -2px; }
+.entrar-abas a.ativa { color: var(--verde); border-bottom-color: var(--verde); }
+.entrar form .botao { width: 100%; }
+.entrar label.marcar { align-items: flex-start; font-weight: 600; }

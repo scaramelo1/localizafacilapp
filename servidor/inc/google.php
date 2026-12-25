@@ -44,9 +44,15 @@ function conta_do_google(array $p): int {
     $email = mb_strtolower((string)$p['email']);
     $nome = mb_substr(trim((string)($p['name'] ?? '')) ?: explode('@', $email)[0], 0, 80);
     $foto = isset($p['picture']) && str_starts_with((string)$p['picture'], 'https://') ? mb_substr((string)$p['picture'], 0, 500) : null;
-    $u = linha('SELECT id, ativo FROM usuarios WHERE google_id = ?', [$gid]) ?? linha('SELECT id, ativo FROM usuarios WHERE email = ?', [$email]);
+    $u = linha('SELECT id, ativo, email_confirmado FROM usuarios WHERE google_id = ?', [$gid]) ?? linha('SELECT id, ativo, email_confirmado FROM usuarios WHERE email = ?', [$email]);
     if ($u) {
         if (!(int)$u['ativo']) throw new RuntimeException('conta desativada');
+        // passo 106: conta com senha que nunca abriu o link do e-mail (pode ter sido criada por outra pessoa com este
+        // e-mail): o Google confirma o e-mail e a senha não confirmada sai, junto com qualquer sessão
+        if (isset($u['email_confirmado']) && !(int)$u['email_confirmado']) {
+            q('UPDATE usuarios SET senha_hash = NULL, email_confirmado = 1 WHERE id = ?', [$u['id']]);
+            q('DELETE FROM sessoes_app WHERE usuario_id = ?', [$u['id']]);
+        }
         q('UPDATE usuarios SET google_id = ?, email = ?, nome = ?, foto = ? WHERE id = ?', [$gid, $email, $nome, $foto, $u['id']]);
         return (int)$u['id'];
     }

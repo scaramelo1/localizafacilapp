@@ -776,3 +776,16 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Botões Região (de Ribeirão Preto a Campinas e Poços), SP e MG, Brasil, + e −; rodinha do mouse aproxima no ponto do
     cursor; arrastar move o mapa; dois dedos no celular. Bolinhas e siglas dos estados ficam do mesmo tamanho na tela,
     então ao aproximar as cidades vizinhas se separam. Só JavaScript na página (publico/admin/numeros.php).
+106. ✅ Entrar com e-mail e senha, no site e no app (25/12, pedido do usuário: "igual ao sistema de vagas").
+    Regras em servidor/inc/senha.php (as mesmas para os dois): Criar conta (nome, e-mail, senha de 6+) manda o link
+    "Ative sua conta" (vale 2 dias, confirmar-email.php); a conta só entra depois do link, porque admin e dono são
+    reconhecidos pelo e-mail. E-mail que já tem conta recebe o link de criar senha (a resposta é sempre a mesma; ninguém
+    descobre quem tem conta). Esqueci a senha: link de 1 hora (nova-senha.php), serve também para quem entrou pelo Google
+    criar uma senha; ao salvar, a conta sai de todos os aparelhos. Entrar pelo Google com o e-mail de uma conta ainda não
+    ativada apaga a senha não confirmada (conta_do_google). Limite: 8 tentativas por 15 min por internet; 3 links por hora
+    por conta; contas não ativadas somem depois de 7 dias. E-mails pelo Brevo, tipo 'aviso', mandados na hora.
+    Banco: mudança 052 (usuarios.email_confirmado + senha_codigos), aplicada em 25/12 com backup em /var/backups/guia-novo.
+    Site: entrar.php virou página com Google + abas Entrar / Criar conta / Esqueci a senha (?google=1 vai direto ao Google,
+    usado pelos botões do Google). App 1.21.0: tela Entrar com as mesmas abas (api/senha.php); botões "Entrar com o Google"
+    das outras telas viraram "Entrar". Privacidade e Termos atualizados (cópias em /root/*.antes-senha-20261225).
+    ⬜ PC: gerar o app 1.21.0 e publicar (APK do site e Play). ⬜ usuário: testar criar conta com um e-mail de verdade.

@@ -125,9 +125,9 @@ export default function TelaPerfil() {
                 <View style={estilos.avatarClaro}>
                   <MaterialCommunityIcons name="account-outline" size={40} color={cores.verde} />
                 </View>
-                <Text style={[estilos.conviteTexto, { flex: 1 }]}>Entre com a sua conta Google para salvar favoritos e avaliar os comércios.</Text>
+                <Text style={[estilos.conviteTexto, { flex: 1 }]}>Entre com o Google ou com e-mail e senha para salvar favoritos e avaliar os comércios.</Text>
               </View>
-              <Botao titulo="Entrar com o Google" icone="google" tipo="amarelo" onPress={() => router.push('/entrar')} estilo={{ marginTop: 14 }} />
+              <Botao titulo="Entrar" icone="login" tipo="amarelo" onPress={() => router.push('/entrar')} estilo={{ marginTop: 14 }} />
             </View>
             {linhaCidade}
             <View style={{ marginVertical: 6 }}>
