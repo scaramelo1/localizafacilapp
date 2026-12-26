@@ -33,7 +33,6 @@
         "expo-notifications",
         {
           "icon": "./assets/notificacao.png",
-          
           "color": "#005C38"
         }
       ]
@@ -54,6 +53,28 @@
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "com.google.android.gms.permission.AD_ID"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "localizafacilapp.com.br",
+              "pathPattern": ".*/eventos/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "localizafacilapp.com.br",
+              "pathPattern": ".*/c/.*"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "extra": {

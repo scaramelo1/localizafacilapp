@@ -813,3 +813,13 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (tokenDoAparelho() em src/avisos.ts), aviso de evento abre a tela do evento (src/app/_layout.tsx).
     Teste mandado ao usuário em 26/12 14:51 (1 aparelho, ok). André Flora (pequeno): aviso agendado 27/12 15:30 para os
     9 aparelhos de São João. ⬜ usuário: gerar a 1.20.0 no PC (.\scripts\tudo.ps1) e enviar para a Play.
+109. 🟡 Link do site abre no app de quem tem o app (Android App Links) (26/12, pedido do usuário: "se a pessoa tiver o
+    app abre nele, se não abre no site"). Vale para aviso, WhatsApp, Google... a partir da 1.20.0.
+    ✅ app.json > android.intentFilters (autoVerify) para https://localizafacilapp.com.br com ".*/eventos/.*" e ".*/c/.*";
+    src/app/+native-intent.tsx leva /<cidade>/eventos/<nome>-<id> para a tela do evento, /<cidade>/eventos/ para a aba
+    Eventos e /<cidade>/c/<nome>-<id> para a ficha. Outras páginas do site continuam abrindo no navegador.
+    ⬜ usuário: no Play Console > Localiza Fácil > Teste e lançamento > Configuração > Integridade do app > Assinatura de
+    apps, copiar a "Impressão digital do certificado SHA-256" da chave de assinatura do app e a da chave de upload.
+    Com elas: criar servidor/publico/.well-known/assetlinks.json (package br.com.fsadesigner.achafacil,
+    delegate_permission/common.handle_all_urls) ANTES de publicar a 1.20.0 (o Android confere o arquivo ao instalar).
+    Conferir: https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://localizafacilapp.com.br&relation=delegate_permission/common.handle_all_urls
