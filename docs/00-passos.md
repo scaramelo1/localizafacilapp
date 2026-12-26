@@ -823,3 +823,12 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Com elas: criar servidor/publico/.well-known/assetlinks.json (package br.com.fsadesigner.achafacil,
     delegate_permission/common.handle_all_urls) ANTES de publicar a 1.20.0 (o Android confere o arquivo ao instalar).
     Conferir: https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://localizafacilapp.com.br&relation=delegate_permission/common.handle_all_urls
+110. ✅ Notificação de versão nova do app (26/12, pedido do usuário: "uma notificação avisando que tem versões novas").
+    Mudança 054: avisos_publico.versao (o app manda a partir da 1.20.0, cabeçalho X-Versao em toda chamada; api/avisos.php
+    guarda) e versao_avisos (o que saiu). inc/versao-aviso.php + cron */10 servidor/versao-aviso.php (também no
+    instalar.sh): quando a versão da Play é salva em /admin/app.php, sai UMA notificação "📲 Nova versão do Localiza Fácil"
+    para os aparelhos desatualizados (versão mais velha ou NULL = 1.19 ou antes), entre 9h e 21h, e um lembrete 7 dias
+    depois. Campo "O que tem de novo" (até 110 letras, versao-novidades.txt na pasta do APK) vai no texto. Toque:
+    {tela: 'atualizar'} - app até 1.19 só abre (e mostra o "Atualizar" de src/versao.ts); 1.20.0 abre a Play (abrirLoja()).
+    Admin > App: contagem de desatualizados, histórico e "Mandar teste para mim". Teste mandado ao usuário 26/12 15:16 (ok).
+    ⬜ usuário: depois que a 1.20.0 estiver liberada na Play, salvar "1.20.0" em Admin > App (com o que tem de novo).

@@ -3,16 +3,25 @@
 // Quem instalou pela Play é avisado sozinho (o app pergunta à Play, expo-in-app-updates); a versão daqui é só reserva.
 require __DIR__ . '/../../inc/admin.php';
 require_once __DIR__ . '/../../inc/apk.php';
+require_once __DIR__ . '/../../inc/versao-aviso.php';   // 26/12 (passo 110): notificação de versão nova
 $admin = exigir_admin();
 
 if (e_post()) {
     exigir_post();
+    if (($_POST['acao'] ?? '') === 'teste_versao') {
+        $n = versao_aviso_teste($admin);
+        flash($n ? "Aviso de versão nova (teste) mandado para o seu celular." : 'Não achei celular com avisos na sua conta.', $n ? 'ok' : 'erro');
+        ir('admin/app.php');
+    }
+    if (versao_aviso_pronto()) salvar_versao_novidades((string)($_POST['novidades'] ?? ''));
     $v = trim((string)($_POST['versao_play'] ?? ''));
     if ($v !== '' && !preg_match('/^\d{1,4}(\.\d{1,4}){0,2}$/', $v)) flash('Versão inválida. Use o formato 1.7.0.', 'erro');
     elseif (!salvar_versao_play($v === '' ? null : $v)) flash('Não consegui salvar (permissão da pasta do APK).', 'erro');
     else {
         registrar((int)$admin['id'], 'versao_play', null, $v === '' ? 'sem aviso' : $v);
-        flash($v === '' ? 'Aviso da Play desligado.' : "Pronto: quem tem uma versão mais velha que a $v pela Play Store vai ser avisado.");
+        $ja = $v !== '' && versao_aviso_pronto() && valor("SELECT 1 FROM versao_avisos WHERE versao = ? AND tipo = 'nova'", [$v]);
+        flash($v === '' ? 'Aviso da Play desligado.' : "Pronto: quem tem uma versão mais velha que a $v vai ser avisado ao abrir o app"
+            . ($ja ? ' (a notificação desta versão já foi mandada).' : ' e recebe uma notificação no celular em até 10 minutos (entre 9h e 21h).'));
     }
     ir('admin/app.php');
 }
@@ -71,8 +80,21 @@ admin_inicio('App e downloads', $admin);
   <form method="post"><?= campo_csrf() ?>
     <label for="v">Versão disponível na Play Store</label>
     <input id="v" name="versao_play" value="<?= h(versao_play() ?? '') ?>" placeholder="1.7.0" style="max-width:10em">
+    <?php if (versao_aviso_pronto()): ?>
+    <label for="nov">O que tem de novo (opcional, vai na notificação; até 110 letras)</label>
+    <input id="nov" name="novidades" maxlength="110" value="<?= h(versao_novidades()) ?>" placeholder="Ex.: botão Me lembrar nos eventos e links que abrem no app">
+    <?php endif ?>
     <p><button class="botao">Salvar</button></p>
   </form>
+  <?php if (versao_aviso_pronto()): ?>
+  <h3>Notificação no celular (versão nova)</h3>
+  <p class="discreto">Ao salvar uma versão nova, sai sozinha uma notificação "📲 Nova versão do Localiza Fácil" para os aparelhos
+    desatualizados (uma vez por versão, entre 9h e 21h) e um lembrete <?= VERSAO_LEMBRETE_DIAS ?> dias depois para quem ainda não atualizou.
+    A partir da 1.20.0 o app informa a versão; quem está na 1.19 ou mais velha conta como desatualizado.
+    Hoje: <?= count(versao_tokens_desatualizados(versao_play() ?? '999')) ?> aparelho(s) desatualizado(s) de <?= (int)valor('SELECT COUNT(*) FROM avisos_publico') ?>.</p>
+  <?php if ($va = versao_avisos_lista()): ?><ul><?php foreach ($va as $a): ?><li><?= h(datahora_br($a['criado_em'])) ?> · versão <?= h($a['versao']) ?> (<?= h($a['tipo']) ?>): <?= (int)$a['entregues'] ?> de <?= (int)$a['aparelhos'] ?> aparelho(s)</li><?php endforeach ?></ul><?php endif ?>
+  <form method="post"><?= campo_csrf() ?><input type="hidden" name="acao" value="teste_versao"><button class="botao contorno">Mandar teste para mim</button></form>
+  <?php endif ?>
   <p class="discreto">Página na loja: <a href="<?= h(link_play()) ?>" target="_blank" rel="noopener"><?= h(link_play()) ?></a>.
     Deixe vazio para não avisar ninguém da Play. Só os apps a partir da 1.7.0 sabem fazer esse aviso.</p>
 </div>

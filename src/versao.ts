@@ -39,6 +39,11 @@ interface RespostaVersao {
 
 const PACOTE = 'br.com.fsadesigner.achafacil';
 
+/** 26/12 (passo 110): toque na notificacao de versao nova - abre a pagina do app na Play Store. */
+export function abrirLoja() {
+  abrirPlayStore(PACOTE, `https://play.google.com/store/apps/details?id=${PACOTE}`).catch(() => {});
+}
+
 /** Abre o app da Play Store direto na página do Localiza Fácil; sem o app da loja, abre a página no navegador. */
 async function abrirPlayStore(pacote: string, pagina: string) {
   try {

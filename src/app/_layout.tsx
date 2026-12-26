@@ -8,7 +8,7 @@ import { Abertura } from '../componentes/Abertura';
 import { ProvedorCidade } from '../cidade';
 import { ProvedorConta } from '../conta';
 import { cores } from '../tema';
-import { useAvisoDeVersao } from '../versao';
+import { abrirLoja, useAvisoDeVersao } from '../versao';
 
 /**
  * Tocar num aviso (também com o app fechado): o de administração abre a tela Administração; a notificação dos admins
@@ -30,6 +30,11 @@ function AbrirAvisos() {
       }
       if (dados.tela === 'eventos') {
         router.push('/eventos');
+        return;
+      }
+      // 26/12 (passo 110): notificacao de versao nova
+      if (dados.tela === 'atualizar') {
+        abrirLoja();
         return;
       }
       // 19/11: relatorio mensal do dono (e outros avisos com pagina do site): abre o link no navegador

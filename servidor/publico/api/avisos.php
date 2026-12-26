@@ -19,6 +19,11 @@ if ($m === 'DELETE') {
 }
 $cidade = isset($_GET['cidade']) ? (string)$_GET['cidade'] : null;
 guardar_aparelho($token, $u ? (int)$u['id'] : null, $cidade);
+// 26/12 (passo 110): versão do app neste aparelho (a partir da 1.20.0), para o aviso de versão nova só ir a quem precisa
+$versao = campo('versao', 12) ?: (string)($_SERVER['HTTP_X_VERSAO'] ?? '');
+if (preg_match('/^\d{1,4}(\.\d{1,4}){0,2}$/', $versao)) {
+    try { q('UPDATE avisos_publico SET versao = ? WHERE token = ?', [$versao, $token]); } catch (PDOException) {}
+}
 if (!$u || !admin_do_usuario($u)) responder(['ok' => true, 'admin' => false]);
 q('INSERT INTO avisos_aparelhos (usuario_id, token) VALUES (?, ?) ON DUPLICATE KEY UPDATE usuario_id = VALUES(usuario_id), atualizado_em = NOW()', [$u['id'], $token]);
 responder(['ok' => true, 'admin' => true]);

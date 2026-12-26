@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 import { Armazenamento } from '../armazenamento';
 
 export const URL_API = 'https://localizafacilapp.com.br/api';
@@ -345,6 +347,8 @@ export async function chamar<T>(caminho: string, metodo: 'GET' | 'POST' | 'DELET
         'Content-Type': 'application/json',
         ...(tokenAtual ? { 'X-Token': tokenAtual } : {}),
         'X-Visitante': (visitante ??= codigoVisitante()),
+        // 26/12 (passo 110): o servidor guarda a versao de cada aparelho (aviso de versao nova so para quem precisa)
+        'X-Versao': Constants.expoConfig?.version ?? '',
       },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
