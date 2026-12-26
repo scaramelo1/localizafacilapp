@@ -74,6 +74,17 @@ function evento(int $id): ?array {
     return linha('SELECT * FROM eventos WHERE id = ? AND visivel = 1', [$id]);
 }
 function evento_terminou(array $e): bool { return ($e['data_fim'] ?: $e['data_inicio']) < hoje(); }
+/** 26/12 (pedido do usuário): quanto falta. "É hoje!", "É amanhã!", "Faltam 5 dias", "Acontecendo agora" ou null (já passou). */
+function evento_faltam(array $e): ?string {
+    if (evento_terminou($e)) return null;
+    if ($e['data_inicio'] < hoje()) return 'Acontecendo agora';
+    $dias = (int)(new DateTimeImmutable(hoje()))->diff(new DateTimeImmutable($e['data_inicio']))->days;
+    return match ($dias) { 0 => 'É hoje!', 1 => 'É amanhã!', default => "Faltam $dias dias" };
+}
+function evento_faltam_html(array $e): string {
+    $f = evento_faltam($e);
+    return $f === null ? '' : '<span class="evento-faltam">⏳ ' . h($f) . '</span>';
+}
 
 // ---------- endereços ----------
 function url_eventos(string $cidade): string { return url(cidade_web($cidade) . '/eventos/'); }
@@ -187,6 +198,7 @@ function web_pagina_eventos(string $cidade): void {
               <span><?= h(evento_quando($e)) ?><?= ($hr = evento_horario($e)) ? ' · ' . h($hr) : '' ?></span>
               <?php if ($e['local_nome'] || $e['endereco']): ?><span>📍 <?= h($e['local_nome'] ?: $e['endereco']) ?></span><?php endif ?>
               <?php if ($e['preco']): ?><span class="evento-preco"><?= h($e['preco']) ?></span><?php endif ?>
+              <?= evento_faltam_html($e) ?>
             </span>
             <?php if ($e['imagem']): ?><img src="<?= h(foto_url($e['imagem'])) ?>" alt="" loading="lazy" class="evento-mini"><?php endif ?>
           </a></li>
@@ -239,7 +251,7 @@ function web_pagina_evento(array $e): void {
         <div>
           <h1><?= h($e['titulo']) ?></h1>
           <p class="ficha-sub"><?= h(ucfirst($quando)) ?><?= $hr ? ' · ' . h($hr) : '' ?></p>
-          <?php if ($terminou): ?><p class="ficha-selos"><span class="selo-fechado">Este evento já aconteceu</span></p><?php endif ?>
+          <?php if ($terminou): ?><p class="ficha-selos"><span class="selo-fechado">Este evento já aconteceu</span></p><?php else: ?><p class="ficha-selos"><?= evento_faltam_html($e) ?></p><?php endif ?>
         </div>
       </header>
 

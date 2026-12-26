@@ -21,7 +21,9 @@ function evento_app(array $e, bool $completo): array {
         'semana' => mb_strtoupper(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3)),
         'dia' => date('j', $i) . ($f ? ' a ' . date('j', $f) : ''),
         'mes' => mb_strtoupper(mb_substr(MESES[(int)date('n', $f ?: $i)], 0, 3)),
-        'quando' => ucfirst(evento_quando($e)),
+        // 26/12: "faltam N dias" vai também dentro do 'quando', para aparecer no app que já está na Play
+        'quando' => ucfirst(evento_quando($e)) . (($ft = evento_faltam($e)) ? ' · ' . $ft : ''),
+        'faltam' => $ft,
         'horario' => evento_horario($e),
         'local' => $e['local_nome'],
         'endereco' => $e['endereco'],

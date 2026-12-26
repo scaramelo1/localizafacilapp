@@ -789,3 +789,11 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     usado pelos botões do Google). App 1.21.0: tela Entrar com as mesmas abas (api/senha.php); botões "Entrar com o Google"
     das outras telas viraram "Entrar". Privacidade e Termos atualizados (cópias em /root/*.antes-senha-20261225).
     ⬜ PC: gerar o app 1.21.0 e publicar (APK do site e Play). ⬜ usuário: testar criar conta com um e-mail de verdade.
+106. ✅ Primeiro evento na agenda + "faltam N dias" (26/12, pedido do usuário: evento da agenda da Prefeitura de São João).
+    Evento id 1 (sao-joao): "André Flora: encerramento do ano no Fonteatro", 27/12/2026 19h30, Praça Coronel Joaquim José,
+    gratuito, link oficial saojoao.sp.gov.br/eventos/agenda-cultural-1/andre-flora (cadastrado direto no banco, admin 2).
+    evento_faltam() em inc/eventos.php: "É hoje!", "É amanhã!", "Faltam N dias", "Acontecendo agora". Site: selo verde
+    .evento-faltam na agenda e na página do evento (site.css v75). App: api/eventos.php manda 'faltam' e junta o texto ao
+    'quando' ("Domingo, 27 de dezembro · É amanhã!"), por isso aparece no app da Play sem versão nova.
+    Agenda da Prefeitura (26/12): só esse evento; Turismo, Esporte, Saúde e Geral vazias; site natalmagicosaojoao.com.br
+    (dev/api.php) com o mesmo evento. ⬜ olhar de novo para Réveillon e Esporte nas Férias 2027.
