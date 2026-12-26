@@ -1,9 +1,11 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 
 import { chamar, type Evento } from '../../api/cliente';
+import { tokenDoAparelho } from '../../avisos';
 import { Cabecalho } from '../../componentes/Cabecalho';
 import { Folhinha } from '../../componentes/Folhinha';
 import { Botao, Carregando, Falha, useCarregar } from '../../componentes/ui';
@@ -18,6 +20,39 @@ export default function TelaEvento() {
     () => chamar<{ evento: Evento }>(`eventos.php?id=${encodeURIComponent(id)}`).then((r) => r.evento),
     `evento-${id}`,
   );
+  // 26/12 (passo 108): "Me lembrar" - aviso neste aparelho no dia do evento, 2 horas antes
+  const [lembrar, setLembrar] = useState(false);
+  const [mudando, setMudando] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    tokenDoAparelho().then((t) => {
+      if (!t || !vivo) return;
+      chamar<{ evento: Evento }>(`eventos.php?id=${encodeURIComponent(id)}&token=${encodeURIComponent(t)}`)
+        .then((r) => vivo && setLembrar(!!r.evento.lembrar))
+        .catch(() => {});
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [id]);
+  const trocarLembrete = async () => {
+    if (mudando) return;
+    setMudando(true);
+    try {
+      const t = await tokenDoAparelho();
+      if (!t) {
+        Alert.alert('Avisos desligados', 'Para receber o lembrete, permita as notificações do Localiza Fácil nas configurações do celular.');
+        return;
+      }
+      await chamar('eventos.php', 'POST', { id: Number(id), token: t, lembrar: !lembrar });
+      setLembrar(!lembrar);
+      if (!lembrar) Alert.alert('Pronto!', 'Você vai receber um aviso no dia do evento, 2 horas antes de começar.');
+    } catch (err) {
+      Alert.alert('Não foi possível', err instanceof Error ? err.message : 'Tente de novo em instantes.');
+    } finally {
+      setMudando(false);
+    }
+  };
 
   if (!e)
     return (
@@ -56,6 +91,15 @@ export default function TelaEvento() {
 
         <View style={{ gap: 10 }}>
           {e.linkOficial && <Botao titulo="Página oficial do evento" icone="open-in-new" tipo="amarelo" onPress={() => abrir(e.linkOficial!)} />}
+          {!e.terminou && (
+            <Botao
+              titulo={lembrar ? 'Lembrete marcado (tocar para tirar)' : 'Me lembrar no dia'}
+              icone={lembrar ? 'bell-check' : 'bell-ring-outline'}
+              tipo={lembrar ? 'contorno' : 'principal'}
+              desativado={mudando}
+              onPress={trocarLembrete}
+            />
+          )}
           {!e.terminou && <Botao titulo="Salvar na minha agenda" icone="calendar-plus" tipo="contorno" onPress={() => abrir(e.agenda)} />}
           {e.mapa && <Botao titulo="Como chegar" icone="map-marker-radius-outline" tipo="contorno" onPress={() => abrir(e.mapa!)} />}
           <Botao titulo="Compartilhar" icone="share-variant-outline" tipo="contorno" onPress={compartilhar} />

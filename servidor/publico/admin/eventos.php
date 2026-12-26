@@ -3,6 +3,7 @@
 // /<cidade>/eventos/ (inc/eventos.php). Salvar limpa o cache das páginas, então a mudança aparece na hora.
 require __DIR__ . '/../../inc/admin.php';
 require_once __DIR__ . '/../../inc/eventos.php';
+require_once __DIR__ . '/../../inc/eventos-avisos.php';   // 26/12 (passo 108): avisos no celular
 $admin = exigir_admin();
 if (!eventos_prontos()) { admin_inicio('Eventos', $admin); echo '<h1>Eventos</h1><p>Falta aplicar a mudança 020 (bash servidor/instalar.sh).</p>'; admin_fim(); exit; }
 
@@ -24,6 +25,7 @@ if (e_post()) {
             'descricao' => txt('descricao', 5000), 'link_oficial' => txt('link_oficial', 300),
             'visivel' => isset($_POST['visivel']) ? 1 : 0,
         ];
+        if (eventos_avisos_prontos()) $d['tamanho'] = isset(EV_TAMANHOS[$_POST['tamanho'] ?? '']) ? $_POST['tamanho'] : 'pequeno';
         if ($d['data_fim'] === $d['data_inicio']) $d['data_fim'] = null;
         $link = $d['link_oficial'];
         if ($link && !preg_match('#^https?://#i', $link)) $d['link_oficial'] = $link = 'https://' . $link;
@@ -65,6 +67,12 @@ if (e_post()) {
         q('UPDATE eventos SET visivel = 1 - visivel WHERE id = ?', [$id]);
         web_cache_limpar();
         flash($atual['titulo'] . ($atual['visivel'] ? ' escondido do site.' : ' aparecendo no site.'));
+        ir('admin/eventos.php?cidade=' . urlencode($atual['cidade']));
+    }
+    if ($acao === 'teste' && $atual && eventos_avisos_prontos()) {
+        $n = ev_aviso_teste($atual, $admin);
+        flash($n ? "Aviso de teste mandado para o seu celular ($n aparelho" . ($n > 1 ? 's' : '') . ').'
+            : 'Não achei celular com avisos na sua conta: entre no app com o mesmo e-mail do admin e aceite os avisos.', $n ? 'ok' : 'erro');
         ir('admin/eventos.php?cidade=' . urlencode($atual['cidade']));
     }
     if ($acao === 'apagar' && $atual) {
@@ -146,6 +154,14 @@ admin_inicio('Eventos', $admin);
   <input id="end" name="endereco" maxlength="200" value="<?= $val('endereco') ?>" placeholder="Ex.: Av. Dona Gertrudes, 1000 - Centro">
   <label for="preco">Entrada</label>
   <input id="preco" name="preco" maxlength="80" value="<?= $val('preco') ?>" placeholder="Ex.: Gratuito · R$ 40 (meia R$ 20)">
+  <?php if (eventos_avisos_prontos()): $tam = (string)($v['tamanho'] ?? 'pequeno'); ?>
+  <label for="tamanho">Tamanho (avisos no celular de quem tem o app nesta cidade)</label>
+  <select id="tamanho" name="tamanho">
+    <?php foreach (EV_TAMANHOS as $k => $t): ?><option value="<?= h($k) ?>"<?= $tam === $k ? ' selected' : '' ?>><?= h($t) ?></option><?php endforeach ?>
+  </select>
+  <p class="discreto" style="margin-top:4px">Pequeno: show, apresentação, feirinha. Médio: festival, campeonato, evento de vários dias. Grande: Réveillon, Carnaval, festa da cidade.
+    No máximo 1 aviso por dia e 3 por semana em cada cidade, nunca entre 21h e 9h; na sexta às 17h sai o resumo do fim de semana.</p>
+  <?php endif ?>
   <label for="link">Link da página oficial</label>
   <input id="link" name="link_oficial" maxlength="300" value="<?= $val('link_oficial') ?>" placeholder="https://...">
   <label for="desc">Descrição (atrações, programação, informações)</label>
@@ -176,13 +192,17 @@ admin_inicio('Eventos', $admin);
   <p class="discreto">Nenhum evento <?= $passados ? 'passado' : 'marcado' ?><?= $cidade ? ' em ' . h(nome_cidade($cidade)) : '' ?>.</p>
 <?php else: ?>
 <div class="tabela"><table>
-  <tr><th>Quando</th><th>Evento</th><th>Cidade</th><th>No site</th><th></th></tr>
+  <tr><th>Quando</th><th>Evento</th><th>Cidade</th><th>No site</th><?php if (eventos_avisos_prontos()): ?><th>Avisos no celular</th><?php endif ?><th></th></tr>
   <?php foreach ($lista as $e): ?>
   <tr<?= $e['visivel'] ? '' : ' class="discreto"' ?>>
     <td><?= h(evento_quando($e, false)) ?><?= ($hr = evento_horario($e)) ? '<br><small>' . h($hr) . '</small>' : '' ?></td>
     <td><strong><?= h($e['titulo']) ?></strong><?= $e['local_nome'] ? '<br><small>' . h($e['local_nome']) . '</small>' : '' ?></td>
     <td><?= adm_cidade($e['cidade']) ?></td>
     <td><?php if ($e['visivel'] && isset(CIDADES[$e['cidade']])): ?><a href="<?= h(url_evento($e)) ?>" target="_blank">Ver ↗</a><?php else: ?>Escondido<?php endif ?></td>
+    <?php if (eventos_avisos_prontos()): ?><td><small><b><?= h(explode(' (', EV_TAMANHOS[$e['tamanho'] ?? 'pequeno'])[0]) ?></b>
+      <?php foreach (ev_agenda_avisos($e) as [$nome_m, $quando_m, $sit_m]): ?><br><?= h($nome_m) ?>: <?= h($quando_m->format('d/m H:i')) ?> · <?= h($sit_m) ?><?php endforeach ?></small>
+      <form method="post" style="margin-top:4px"><?= campo_csrf() ?><input type="hidden" name="acao" value="teste"><input type="hidden" name="id" value="<?= (int)$e['id'] ?>">
+        <button class="botao contorno" style="font-size:.8rem;padding:3px 10px">Mandar teste para mim</button></form></td><?php endif ?>
     <td style="white-space:nowrap">
       <a class="botao contorno" href="?editar=<?= (int)$e['id'] ?>&cidade=<?= h(urlencode($e['cidade'])) ?>">Editar</a>
       <form method="post" style="display:inline"><?= campo_csrf() ?><input type="hidden" name="acao" value="visivel"><input type="hidden" name="id" value="<?= (int)$e['id'] ?>">
@@ -191,6 +211,17 @@ admin_inicio('Eventos', $admin);
         <button class="botao contorno">Apagar</button></form>
     </td>
   </tr>
+  <?php endforeach ?>
+</table></div>
+<?php endif ?>
+<?php if ($ult = ev_avisos_ultimos()): ?>
+<h2>Últimos avisos de eventos no celular</h2>
+<div class="tabela"><table>
+  <tr><th>Quando</th><th>Cidade</th><th>Tipo</th><th>Aviso</th><th>Situação</th></tr>
+  <?php foreach ($ult as $a): ?>
+  <tr><td><?= h(datahora_br($a['criado_em'])) ?></td><td><?= adm_cidade($a['cidade']) ?></td><td><?= h($a['tipo']) ?></td>
+    <td><b><?= h($a['titulo']) ?></b><br><small><?= h($a['texto']) ?></small></td>
+    <td><?= $a['situacao'] === 'enviado' ? '✅ ' . (int)$a['entregues'] . ' de ' . (int)$a['aparelhos'] : '⏭️ ' . h((string)$a['motivo']) ?></td></tr>
   <?php endforeach ?>
 </table></div>
 <?php endif ?>

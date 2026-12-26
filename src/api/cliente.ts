@@ -210,6 +210,8 @@ export interface EventoResumo {
   preco: string | null;
   imagem: string | null;
   terminou: boolean;
+  /** 26/12: "Faltam 5 dias", "É amanhã!", "É hoje!", "Acontecendo agora" ou null. */
+  faltam?: string | null;
 }
 export interface Evento extends EventoResumo {
   cidade: string;
@@ -220,6 +222,8 @@ export interface Evento extends EventoResumo {
   mapa: string | null;
   /** Pagina do evento no site (para compartilhar). */
   site: string;
+  /** 26/12: este aparelho pediu "Me lembrar" (so vem quando o app manda o token). */
+  lembrar?: boolean;
 }
 
 export interface Usuario {

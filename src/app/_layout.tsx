@@ -22,6 +22,16 @@ function AbrirAvisos() {
       if (!r || r.notification.request.identifier === ultimo) return;
       ultimo = r.notification.request.identifier;
       const dados = r.notification.request.content.data ?? {};
+      // 26/12 (passo 108): aviso de evento abre a tela do evento (ou a agenda, quando junta varios). O url que vem
+      // junto e para o app antigo (ate a 1.19), que abre a pagina do evento no navegador.
+      if (dados.tela === 'evento' && Number(dados.id) > 0) {
+        router.push(`/evento/${Number(dados.id)}`);
+        return;
+      }
+      if (dados.tela === 'eventos') {
+        router.push('/eventos');
+        return;
+      }
       // 19/11: relatorio mensal do dono (e outros avisos com pagina do site): abre o link no navegador
       if (typeof dados.url === 'string' && dados.url.startsWith('https://localizafacilapp.com.br/')) {
         Linking.openURL(dados.url).catch(() => {});

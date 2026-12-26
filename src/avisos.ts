@@ -61,6 +61,16 @@ export async function ligarAvisos(): Promise<void> {
   }
 }
 
+/** Endereco de aviso deste aparelho (pede a permissao se ainda nao pediu), ou null sem avisos. 26/12: "Me lembrar". */
+export async function tokenDoAparelho(): Promise<string | null> {
+  try {
+    if (!tokenAtual) await ligarAvisos();
+    return tokenAtual;
+  } catch {
+    return null;
+  }
+}
+
 /** Ao sair da conta: param os avisos de administracao (as novidades da cidade continuam). */
 export async function desligarAvisos(): Promise<void> {
   if (!tokenAtual) return;

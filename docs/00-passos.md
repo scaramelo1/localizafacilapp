@@ -765,7 +765,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     /var/lib/guia-novo/emails-equipe-pausados.desligado-20261225; para pausar de novo, voltar o nome). Aquecimento
     automático em email_limite_dia(): 50/dia até 31/12, 120/dia de 01/01 a 07/01, 270/dia desde 08/01
     (email_aquecer_desde no config muda a data; email_limite_dia no config fixa um número).
-104. ✅ Sobre pelo site de Pinhal e Rio Pardo revisados (25/12, pedido do usuário: "aceite todos os que batem com o comércio").
+104.1 ✅ Sobre pelo site de Pinhal e Rio Pardo revisados (25/12, pedido do usuário: "aceite todos os que batem com o comércio").
     397 pendentes lidos um a um: 287 aprovados (resumidos em até ~180 letras, sem acrescentar nada), 105 recusados com o
     motivo (texto genérico de rede nacional, plataforma de loja/reserva, outra cidade, modelo de site, sem texto útil) e 5
     deixados pendentes por dúvida (Plural Pinhal, Cave Barthô e as 3 Pinhalense). Gravado como admin 2, igual ao painel.
@@ -789,7 +789,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     usado pelos botões do Google). App 1.21.0: tela Entrar com as mesmas abas (api/senha.php); botões "Entrar com o Google"
     das outras telas viraram "Entrar". Privacidade e Termos atualizados (cópias em /root/*.antes-senha-20261225).
     ⬜ PC: gerar o app 1.21.0 e publicar (APK do site e Play). ⬜ usuário: testar criar conta com um e-mail de verdade.
-106. ✅ Primeiro evento na agenda + "faltam N dias" (26/12, pedido do usuário: evento da agenda da Prefeitura de São João).
+107. ✅ Primeiro evento na agenda + "faltam N dias" (26/12, pedido do usuário: evento da agenda da Prefeitura de São João).
     Evento id 1 (sao-joao): "André Flora: encerramento do ano no Fonteatro", 27/12/2026 19h30, Praça Coronel Joaquim José,
     gratuito, link oficial saojoao.sp.gov.br/eventos/agenda-cultural-1/andre-flora (cadastrado direto no banco, admin 2).
     evento_faltam() em inc/eventos.php: "É hoje!", "É amanhã!", "Faltam N dias", "Acontecendo agora". Site: selo verde
@@ -797,3 +797,19 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     'quando' ("Domingo, 27 de dezembro · É amanhã!"), por isso aparece no app da Play sem versão nova.
     Agenda da Prefeitura (26/12): só esse evento; Turismo, Esporte, Saúde e Geral vazias; site natalmagicosaojoao.com.br
     (dev/api.php) com o mesmo evento. ⬜ olhar de novo para Réveillon e Esporte nas Férias 2027.
+108. ✅ Avisos automáticos dos eventos no celular (26/12, pedido do usuário: "pode fazer tudo isso").
+    Mudança 053: eventos.tamanho (pequeno/medio/grande), eventos_avisos (cada aviso enviado ou pulado),
+    eventos_avisos_itens (evento + momento, não repete) e eventos_lembretes ("Me lembrar"). Regras em
+    inc/eventos-avisos.php: pequeno = no dia, 4 h antes (sem hora: 10h); médio = 3 dias antes 10h + no dia 10h; grande =
+    7 dias antes 10h + véspera 18h + no dia 10h; evento cedo = véspera 18h. Sexta 17h: resumo do fim de semana (1 por
+    semana, passa do limite do dia). Por cidade: no máximo 1 por dia e 3 em 7 dias (grande passa do da semana); nada entre
+    21h e 9h; vários no mesmo horário = um aviso só; pulado fica registrado e não volta. Só aparelhos da cidade
+    (avisos_publico). Cron */10 servidor/eventos-avisos.php (log /var/log/guia-novo-eventos-avisos.log; também no
+    instalar.sh); simular: php eventos-avisos.php --simular --agora="AAAA-MM-DD HH:MM".
+    Admin > Eventos: campo Tamanho, coluna "Avisos no celular" (agendado/enviado/pulado), botão "Mandar teste para mim"
+    e "Últimos avisos de eventos". Toque no aviso: url da página do evento (app até 1.19 abre no navegador) +
+    tela 'evento'/'eventos' (app 1.20.0 abre a tela do evento). API: POST eventos.php {id, token, lembrar} e
+    GET ?id=&token= devolve 'lembrar'. App (vai na 1.20.0): botão "Me lembrar no dia" na tela do evento
+    (tokenDoAparelho() em src/avisos.ts), aviso de evento abre a tela do evento (src/app/_layout.tsx).
+    Teste mandado ao usuário em 26/12 14:51 (1 aparelho, ok). André Flora (pequeno): aviso agendado 27/12 15:30 para os
+    9 aparelhos de São João. ⬜ usuário: gerar a 1.20.0 no PC (.\scripts\tudo.ps1) e enviar para a Play.
