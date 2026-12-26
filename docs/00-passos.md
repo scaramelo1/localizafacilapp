@@ -832,3 +832,9 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     {tela: 'atualizar'} - app até 1.19 só abre (e mostra o "Atualizar" de src/versao.ts); 1.20.0 abre a Play (abrirLoja()).
     Admin > App: contagem de desatualizados, histórico e "Mandar teste para mim". Teste mandado ao usuário 26/12 15:16 (ok).
     ⬜ usuário: depois que a 1.20.0 estiver liberada na Play, salvar "1.20.0" em Admin > App (com o que tem de novo).
+111. ✅ scripts\tudo.ps1 do Localiza (26/12: o usuário rodou .\scripts\tudo.ps1 e ele não existia). Modelo do
+    Quilometrando/Empregaí: git pull, Node, npm install só quando o package.json muda, Java 17 e SDK (baixa em
+    ..\android-ferramentas se faltar), prebuild + Gradle com memória conforme o PC, .aab da Play em saida\ (padrão) ou
+    -Tipo apk (teste, instala pelo cabo). Número da versão = maior entre 19 (1.19.0 na Play) e os .aab em saida\ + 1.
+    Avisa se o assetlinks.json (passo 109) ainda não está no ar; -Impressao mostra a SHA-256 da chave de upload.
+    Chave: credentials.json + credentials\android\keystore.jks (do EAS). gerar-local.ps1 virou atalho para o tudo.ps1.
