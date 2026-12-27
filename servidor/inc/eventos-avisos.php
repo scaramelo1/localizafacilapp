@@ -9,7 +9,8 @@
  *   Evento cedo (o aviso do dia cairia antes das 9h, ou o de 10h seria depois do começo): o "no dia" vira véspera às 18h.
  *   Sexta às 17h: resumo do fim de semana (eventos de sexta a domingo) na cidade que tiver evento.
  * Regras para não cansar (por cidade): no máximo 1 aviso por dia e 3 em 7 dias (evento grande passa do limite da
- * semana, nunca do dia; o resumo de sexta passa do limite do dia, uma vez por semana); nada entre 21h e 9h; vários eventos no mesmo horário viram um aviso só. Aviso que perde a
+ * semana, nunca do dia; o resumo de sexta passa do limite do dia, uma vez por semana); o que venceria mais tarde
+ * no mesmo dia vai junto no aviso que sai (27/12: senão a véspera às 18h era pulada pelo aviso das 10h); nada entre 21h e 9h; vários eventos no mesmo horário viram um aviso só. Aviso que perde a
  * vez fica como 'pulado' (com o motivo) e não volta. Só vai para os aparelhos da cidade (avisos_publico.cidade).
  * "Me lembrar" (app): o aparelho recebe o aviso do evento mesmo sendo de outra cidade ou se o da cidade foi pulado,
  * no dia, 2 horas antes; quem já recebeu o aviso da cidade com esse evento não recebe de novo.
@@ -100,7 +101,9 @@ function ev_texto_varios(array $itens, string $cidade, DateTimeImmutable $agora,
     $abrev = ['domingo' => 'Dom', 'segunda-feira' => 'Seg', 'terça-feira' => 'Ter', 'quarta-feira' => 'Qua', 'quinta-feira' => 'Qui', 'sexta-feira' => 'Sex', 'sábado' => 'Sáb'];
     $linhas = array_map(function ($i) use ($agora, $abrev, $resumo) {
         $e = $i['evento'];
-        $dia = $resumo ? $abrev[DIAS_SEMANA[(int)date('w', strtotime(max($e['data_inicio'], $agora->format('Y-m-d'))))]] : ucfirst(ev_dia_txt($e, $agora));
+        $n_dias = (int)(new DateTimeImmutable($agora->format('Y-m-d')))->diff(new DateTimeImmutable($e['data_inicio']))->format('%r%a');
+        $dia = $resumo ? $abrev[DIAS_SEMANA[(int)date('w', strtotime(max($e['data_inicio'], $agora->format('Y-m-d'))))]]
+            : ($n_dias >= 2 && $n_dias <= 7 ? "Em $n_dias dias" : ucfirst(ev_dia_txt($e, $agora)));   // 27/12: texto curto no aviso que junta
         return "$dia: " . ev_curto($e['titulo'], 34) . ($e['hora_inicio'] ? ' (' . hora_curta($e['hora_inicio']) . ')' : '');
     }, $itens);
     return [ev_curto($titulo, 60), ev_curto(implode(' · ', $linhas), 178)];
@@ -134,7 +137,8 @@ function ev_dados_toque(array $itens, string $cidade): array {
  * O que está para sair agora, por cidade: ['cidade' => [ ['evento' => ..., 'momento' => ...], ... ]].
  * Só eventos visíveis e publicados, de cidades no ar, com o momento já chegado e ainda no prazo, que não saíram.
  */
-function ev_devidos(DateTimeImmutable $agora): array {
+function ev_devidos(DateTimeImmutable $agora, ?DateTimeImmutable $ate = null): array {
+    $ate ??= $agora;   // 27/12: com $ate, pega também o que vence mais tarde (até $ate) para ir junto no mesmo aviso
     $r = [];
     $eventos = linhas("SELECT * FROM eventos WHERE visivel = 1 AND status = 'publicado' AND data_inicio BETWEEN ? AND ?",
         [$agora->format('Y-m-d'), $agora->modify('+8 days')->format('Y-m-d')]);
@@ -144,11 +148,11 @@ function ev_devidos(DateTimeImmutable $agora): array {
         if (!isset(CIDADES[$e['cidade']])) continue;
         foreach (ev_momentos($e) as $momento => [$quando, $prazo]) {
             if ($momento === 'lembrete' || isset($feitos[$e['id'] . '|' . $momento])) continue;
-            if ($agora >= $quando && $agora <= $prazo) $r[$e['cidade']][] = ['evento' => $e, 'momento' => $momento];
+            if ($ate >= $quando && $agora <= $prazo) $r[$e['cidade']][] = ['evento' => $e, 'momento' => $momento];
         }
     }
     // sexta às 17h (até as 21h): resumo do fim de semana
-    if ($agora->format('N') === '5' && (int)$agora->format('G') >= 17 && (int)$agora->format('G') < EV_AVISO_HORA_MAX) {
+    if ($ate == $agora && $agora->format('N') === '5' && (int)$agora->format('G') >= 17 && (int)$agora->format('G') < EV_AVISO_HORA_MAX) {
         $marca = 'r' . $agora->format('oW');
         $fds = linhas("SELECT * FROM eventos WHERE visivel = 1 AND status = 'publicado' AND data_inicio <= ? AND COALESCE(data_fim, data_inicio) >= ?
             ORDER BY data_inicio, hora_inicio IS NULL, hora_inicio", [$agora->modify('+2 days')->format('Y-m-d'), $agora->format('Y-m-d')]);
@@ -170,7 +174,12 @@ function eventos_avisos_rodar(?DateTimeImmutable $agora = null, bool $simular = 
     $h = (int)$agora->format('G');
     if ($h < EV_AVISO_HORA_MIN || $h >= EV_AVISO_HORA_MAX) return ['fora do horário (9h às 21h)'];
 
+    // 27/12: o que venceria mais tarde no mesmo dia vai junto (senão o limite de 1 por dia pularia esse aviso)
+    $mais_tarde = ev_devidos($agora, $agora->setTime(EV_AVISO_HORA_MAX - 1, 59));
     foreach (ev_devidos($agora) as $cidade => $itens) {
+        $ja = array_map(fn($i) => $i['evento']['id'] . '|' . $i['momento'], $itens);
+        foreach ($mais_tarde[$cidade] ?? [] as $i)
+            if (!in_array($i['evento']['id'] . '|' . $i['momento'], $ja, true) && $i['momento'][0] !== 'r') $itens[] = $i;
         // um resumo por semana: evento cadastrado depois do resumo de sexta não puxa um segundo resumo
         if (valor("SELECT 1 FROM eventos_avisos WHERE cidade = ? AND tipo = 'resumo' AND criado_em >= ?", [$cidade, $agora->setTime(0, 0)->format('Y-m-d H:i:s')]))
             $itens = array_values(array_filter($itens, fn($i) => $i['momento'][0] !== 'r'));

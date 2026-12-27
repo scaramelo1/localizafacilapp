@@ -851,3 +851,9 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     ⬜ usuário: Play Console > Conteúdo do app > Política de Privacidade = https://localizafacilapp.com.br/privacidade.php
     (e, em Segurança dos dados, exclusão de conta = https://localizafacilapp.com.br/privacidade.php#excluir-conta);
     salvar e enviar em Visão geral da publicação.
+114. ✅ Evento 9: Brazil135 Ultramarathon 2027, largada em São João (Antiga Estação Ferroviária) 07/01/2027 8h, chegada
+    em Paraisópolis/MG; congresso técnico 06/01 8h-15h no CIC (na descrição). Médio. Dados do regulamento 2027 (de
+    11/11/2026) informados pelo usuário; o site oficial bloqueia a VPS ("Acesso Restrito 991"); listagens confirmam 07/01.
+    Avisos: regra nova em inc/eventos-avisos.php - o que venceria mais tarde no mesmo dia vai junto no aviso que sai
+    (06/01 10h: "2 eventos em São João · Em 3 dias: Taça · Amanhã: Brazil135 (8h)"; antes a véspera das 18h seria
+    pulada) e, no aviso que junta, "Em N dias" para 2 a 7 dias. (Na criação saiu um evento repetido, id 10, apagado.)
