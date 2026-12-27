@@ -876,3 +876,15 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     data de início real (no passado): não geram aviso. NÃO entraram: Festival Música nas Montanhas (11-16/01) e Baile de
     Máscaras (23/01) - o site da Rádio Cidade Sul Minas não abre da VPS e a busca não achou outra fonte; Torneio de
     Verão de Futsal e Baile dos Anos Dourados de Águas da Prata - Águas da Prata não é cidade do Localiza.
+117. ✅ Águas da Prata (SP) no Localiza (27/12, pedido do usuário): 9ª cidade, ordem 10. Cidade e 295 fichas ativas copiadas
+    do acha_facil (41 colunas em comum, mesmos ids; sem donos, fotos, e-mails nem planos). limpar-enderecos: 3 tirados
+    (R. B e 2 plus codes); juntar-repetidas: 2 (JLM Construtora, Pioneiro Lava Rápido) -> 293 fichas. Onda geral: 131 no
+    Google na hora (todas as elegíveis). Página /aguas-da-prata/ sem noindex, 4 sitemaps, app (api/cidades.php) já lista.
+    Backup: /var/lib/guia-novo/backups/antes-aguas-da-prata-2026-12-27.sql.gz.
+    Eventos: #16 33º Torneio de Verão de Futsal (05/01-04/02, 19h30, Ginásio Ciro Rodrigues de Lima, médio) e #17 Show
+    Baile dos Anos Dourados com André Flora (16/01 21h, Nosso Clube, cartaz do post do Facebook da Destaqueon).
+    Robô Dados pelo site rodado (--cidade=aguas-da-prata): 59 com site, 34 com algo novo. Sobre: 12 aprovados (resumidos),
+    8 recusados (rede, plataforma, outra cidade, Pousada Rural "encerrou as atividades"). Horário: 3 recusados (cadastro de
+    empresas, rede, grupo com várias unidades), 1 pendente (Santos Vet: site com 2 horários). ⬜ 63 dados pendentes
+    (WhatsApp 7, Instagram 19, Facebook 17, e-mail 16, serviços 4) em /admin/dados-site.php. ⬜ Pousada Rural Águas da
+    Prata (#86550): o site diz que fechou - tirar do app se o usuário confirmar.
