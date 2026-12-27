@@ -857,3 +857,9 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     Avisos: regra nova em inc/eventos-avisos.php - o que venceria mais tarde no mesmo dia vai junto no aviso que sai
     (06/01 10h: "2 eventos em São João · Em 3 dias: Taça · Amanhã: Brazil135 (8h)"; antes a véspera das 18h seria
     pulada) e, no aviso que junta, "Em N dias" para 2 a 7 dias. (Na criação saiu um evento repetido, id 10, apagado.)
+115. ✅ Imagem na página do evento (27/12, pedido do usuário: lista como hoje, imagem ao abrir o evento).
+    Sem cartaz, capa automática 1600x1000 (servidor/evento-capa.py, Pillow, mesmo estilo do og-imagem.py: paisagem do app,
+    folhinha, título, quando, local e selo "Entrada gratuita"), servida por publico/evento-capa.php?id=&v= e guardada em
+    /var/lib/guia-novo/eventos-capas/<id>-<marca>.jpg (marca = dados do evento: muda sozinha ao editar).
+    evento_capa_url() em inc/eventos.php: cartaz enviado ou capa. Usada na página do evento (img + og:image do WhatsApp) e
+    na API (só na tela do evento; a lista do site e do app continua só com o cartaz). App da Play já mostra (sem versão nova).

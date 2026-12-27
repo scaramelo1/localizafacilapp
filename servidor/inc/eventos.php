@@ -81,6 +81,31 @@ function evento_faltam(array $e): ?string {
     $dias = (int)(new DateTimeImmutable(hoje()))->diff(new DateTimeImmutable($e['data_inicio']))->days;
     return match ($dias) { 0 => 'É hoje!', 1 => 'É amanhã!', default => "Faltam $dias dias" };
 }
+/**
+ * 27/12 (passo 115): imagem da página do evento (site e app): o cartaz enviado ou, sem cartaz, a capa automática
+ * (servidor/evento-capa.py, publico/evento-capa.php). A lista da agenda continua só com o cartaz, como antes.
+ */
+function evento_capa_dados(array $e): array {
+    $i = strtotime($e['data_inicio']);
+    $f = $e['data_fim'] && $e['data_fim'] !== $e['data_inicio'] ? strtotime($e['data_fim']) : null;
+    $p = trim((string)$e['preco']);
+    $selo = $p === '' ? '' : (preg_match('/^(gr[aá]tis|gratuit[oa]|entrada (livre|franca))/iu', $p) ? 'Entrada gratuita' : mb_substr('Entrada: ' . $p, 0, 40));
+    return [
+        'titulo' => $e['titulo'],
+        'semana' => mb_strtoupper(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3)),
+        'dia' => date('j', $i) . ($f ? '–' . date('j', $f) : ''),
+        'mes' => mb_strtoupper(mb_substr(MESES[(int)date('n', $f ?: $i)], 0, 3)),
+        'quando' => ucfirst(evento_quando($e)) . ($e['hora_inicio'] ? ' · ' . hora_curta($e['hora_inicio']) : ''),
+        'local' => (string)($e['local_nome'] ?: $e['endereco']),
+        'selo' => $selo,
+        'cidade' => nome_cidade($e['cidade']) . ' - ' . uf_cidade($e['cidade']),
+    ];
+}
+function evento_capa_url(array $e): string {
+    if ($e['imagem']) return foto_url($e['imagem']);
+    $v = substr(md5(json_encode(evento_capa_dados($e), JSON_UNESCAPED_UNICODE)), 0, 10);
+    return url_publica('evento-capa.php?id=' . (int)$e['id'] . '&v=' . $v);
+}
 function evento_faltam_html(array $e): string {
     $f = evento_faltam($e);
     return $f === null ? '' : '<span class="evento-faltam">⏳ ' . h($f) . '</span>';
@@ -219,7 +244,7 @@ function web_pagina_evento(array $e): void {
     [$nome_cidade, , $uf] = CIDADES[$cidade];
     [$trilha, $ld_trilha] = web_trilha([["$nome_cidade - $uf", url_cidade($cidade)], ['Eventos', url_eventos($cidade)], [$e['titulo'], null]]);
     $url = web_absoluta(url_evento($e));
-    $imagem = $e['imagem'] ? foto_url($e['imagem']) : null;
+    $imagem = evento_capa_url($e);   // 27/12: cartaz ou capa automática
     $oficial = evento_link_oficial($e);
     $terminou = evento_terminou($e);
     $quando = evento_quando($e); $hr = evento_horario($e);
