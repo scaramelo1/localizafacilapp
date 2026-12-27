@@ -842,3 +842,12 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     10h e 09/01 10h), do post do Instagram @localizafacilapp (DhbozJ5k3fH, 26/12). Local e horários dos jogos não estão no
     post nem na internet: a página manda para o Instagram oficial @tacasaojoao (link oficial). ⬜ quando a organização
     divulgar locais/horários/entrada, completar em Admin > Eventos.
+113. 🟡 Play recusou a atualização (27/12 00:57): "Política de Privacidade inválida - link inativo". O Play Console ainda
+    tinha o link do Acha Fácil (fsadesigners.com.br/acha-facil/privacidade.php -> 301 achafacilapp.com.br, que o robô do
+    Google não alcançou). ✅ Na VPS: /var/www/fsa-designer/acha-facil/.htaccess (= acha-facil/servidor/publico/.htaccess;
+    cópia antes em /root/acha-facil-htaccess.antes-privacidade-20261227) manda só privacidade.php, pelo endereço da FSA,
+    com 302 para https://localizafacilapp.com.br/privacidade.php (achafacilapp.com.br não redireciona: Plano D). Se o
+    servidor/dominio/ativar.sh do Acha Fácil rodar de novo, refazer essa regra.
+    ⬜ usuário: Play Console > Conteúdo do app > Política de Privacidade = https://localizafacilapp.com.br/privacidade.php
+    (e, em Segurança dos dados, exclusão de conta = https://localizafacilapp.com.br/privacidade.php#excluir-conta);
+    salvar e enviar em Visão geral da publicação.
