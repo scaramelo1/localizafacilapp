@@ -868,3 +868,11 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     og:image (prévia do link no WhatsApp), botão "Compartilhar" novo na página do site (navigator.share com o arquivo e o
     link; sem suporte a arquivo, só o link; no computador, baixa a imagem) e, no app 1.20.0, "Compartilhar" da tela do
     evento com "Com imagem (Stories e Status)" ou "Só o link" (compartilharEvento() em src/compartilhar.ts; API manda 'capa').
+116. ✅ Agenda de Poços de Caldas (27/12, lista de fontes do usuário, tirando os de São João): ids 11 a 15 -
+    Natal Poços de Luz (06/11-06/01, 19h-23h), Vila do Artesanato do Natal (26/12-10/01, sex/sáb/dom), Luzes na Montanha
+    no Parque do Cristo (até 10/01, R$ 78), FEARPO + Expo-Arte de Rua (sábados e domingos até 31/01, 8h-16h) e
+    44ª Volta ao Cristo Unimed (31/01/2027 7h, Ronaldão, grande: avisos 24/01 10h e 30/01 18h). Fontes:
+    conhecapocosdecaldas.com.br/agenda (atualizada 27/12) e notícias da Prefeitura. Os que já começaram ficaram com a
+    data de início real (no passado): não geram aviso. NÃO entraram: Festival Música nas Montanhas (11-16/01) e Baile de
+    Máscaras (23/01) - o site da Rádio Cidade Sul Minas não abre da VPS e a busca não achou outra fonte; Torneio de
+    Verão de Futsal e Baile dos Anos Dourados de Águas da Prata - Águas da Prata não é cidade do Localiza.
