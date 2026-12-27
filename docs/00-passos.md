@@ -838,3 +838,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     -Tipo apk (teste, instala pelo cabo). Número da versão = maior entre 19 (1.19.0 na Play) e os .aab em saida\ + 1.
     Avisa se o assetlinks.json (passo 109) ainda não está no ar; -Impressao mostra a SHA-256 da chave de upload.
     Chave: credentials.json + credentials\android\keystore.jks (do EAS). gerar-local.ps1 virou atalho para o tudo.ps1.
+112. ✅ Evento 8: 27ª Taça São João de Futebol (Sub-10 a Sub-16), 9 a 16/01/2027, São João, tamanho médio (avisos 06/01
+    10h e 09/01 10h), do post do Instagram @localizafacilapp (DhbozJ5k3fH, 26/12). Local e horários dos jogos não estão no
+    post nem na internet: a página manda para o Instagram oficial @tacasaojoao (link oficial). ⬜ quando a organização
+    divulgar locais/horários/entrada, completar em Admin > Eventos.
