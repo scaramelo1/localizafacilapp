@@ -24,7 +24,7 @@ $dados = json_decode(web_cache('inicio-dados', function () {
     echo json_encode([
         'areas' => categorias_ativas(),
         'total' => (int)valor('SELECT COUNT(*) FROM profissionais p JOIN categorias c ON c.id = p.categoria_id WHERE ' . visivel()),
-        'eventos' => eventos_proximos_todas(60),   // 27/12: 6 aparecem, o botão "Ver mais eventos" mostra o resto
+        'eventos' => eventos_proximos_todas(60),   // 27/12: 6 aparecem; o botão leva a /eventos/ (página com filtros)
         'por_cidade' => array_column(linhas('SELECT p.cidade, COUNT(*) AS total FROM profissionais p JOIN categorias c ON c.id = p.categoria_id
             WHERE ' . visivel() . ' GROUP BY p.cidade'), 'total', 'cidade'),
         // 20/11: as mais procuradas = mais entradas no site nos últimos 30 dias (cartões grandes no topo de "Escolha a sua cidade")
@@ -161,8 +161,8 @@ pagina_inicio('Localiza Fácil App: o comércio da sua cidade no seu celular',
       <h2>Próximos eventos na região</h2>
       <p class="intro">Shows, festas e feiras das cidades do Localiza Fácil, em ordem de data.</p>
       <ol class="agenda-lista agenda-inicio" id="eventos-lista">
-        <?php foreach ($eventos as $n => $e): ?>
-          <li<?= $n >= 6 ? ' class="evento-mais" hidden' : '' ?>><a class="evento-cartao" href="<?= h(url_evento($e)) ?>">
+        <?php foreach (array_slice($eventos, 0, 6) as $e): ?>
+          <li><a class="evento-cartao" href="<?= h(url_evento($e)) ?>">
             <?= evento_folhinha($e) ?>
             <span class="evento-info">
               <b><?= h($e['titulo']) ?></b>
@@ -172,16 +172,7 @@ pagina_inicio('Localiza Fácil App: o comércio da sua cidade no seu celular',
           </a></li>
         <?php endforeach ?>
       </ol>
-      <?php if (count($eventos) > 6): ?>
-      <p style="text-align:center;margin-top:14px"><button type="button" class="botao contorno" id="eventos-mais">Ver mais eventos (<?= count($eventos) - 6 ?>)</button></p>
-      <script>
-        // 27/12: mostra os outros eventos ali mesmo
-        document.getElementById('eventos-mais').addEventListener('click', function () {
-          document.querySelectorAll('#eventos-lista .evento-mais').forEach(function (li) { li.hidden = false; });
-          this.parentNode.remove();
-        });
-      </script>
-      <?php endif ?>
+      <p style="text-align:center;margin-top:14px"><a class="botao" href="<?= h(url('eventos/')) ?>">Ver todos os eventos<?= count($eventos) > 6 ? ' (' . count($eventos) . ')' : '' ?> e filtrar</a></p>
       <?= evento_convite_divulgar() ?>
     </div>
   </section>

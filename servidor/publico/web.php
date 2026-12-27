@@ -43,6 +43,16 @@ if (count($partes) === 1 && preg_match('/^sitemap(?:-([a-z0-9-]+))?\.xml$/', $pa
 
 if (!$partes) { web_pagina_404(); exit; }
 
+// 27/12: eventos de todas as cidades, com filtros (inc/eventos.php). Sem filtro fica no cache; com filtro é montada na hora.
+if (count($partes) === 1 && $partes[0] === 'eventos' && eventos_prontos()) {
+    if (!$barra) redirecionar(url('eventos/'));
+    registrar_entrada_site('eventos');
+    $f = eventos_regiao_filtros($_GET);
+    if ($f['c'] === '' && $f['quando'] === '' && !$f['gratis'] && $f['q'] === '') echo web_cache('eventos-regiao', fn() => web_pagina_eventos_regiao($f));
+    else { header('X-Robots-Tag: noindex'); web_pagina_eventos_regiao($f); }
+    exit;
+}
+
 // cidade: nome completo; o slug curto antigo (sao-joao) redireciona
 $cidade = cidade_da_web($partes[0]);
 if (!$cidade && isset(CIDADES[$partes[0]]) && cidade_web($partes[0]) !== $partes[0]) {

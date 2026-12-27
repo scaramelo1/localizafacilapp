@@ -889,3 +889,11 @@ body.sem-rolagem { overflow: hidden; }
 .entrar-abas a.ativa { color: var(--verde); border-bottom-color: var(--verde); }
 .entrar form .botao { width: 100%; }
 .entrar label.marcar { align-items: flex-start; font-weight: 600; }
+/* 27/12: página Eventos na região (/eventos/) */
+.ev-filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin: 0 0 14px; }
+.ev-filtros label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; color: var(--verde); font-size: .9rem; }
+.ev-filtros label.marcar { flex-direction: row; align-items: center; gap: 8px; padding-bottom: 10px; }
+.ev-filtros select, .ev-filtros input[type=search] { min-width: 220px; }
+.chips a.ativo { background: var(--verde); color: #fff; }
+.agenda .agenda-inicio { margin-bottom: 8px; }
+@media (max-width: 560px) { .ev-filtros label, .ev-filtros select, .ev-filtros input[type=search] { width: 100%; min-width: 0; } .ev-filtros label.marcar { width: auto; } }

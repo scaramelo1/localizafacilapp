@@ -1525,7 +1525,7 @@ function web_sitemap_urls(array $urls): string {
 }
 /** Páginas fixas do site (inicial, planos, incluir, termos, privacidade). */
 function web_sitemap_paginas(): string {
-    return web_sitemap_urls(array_map(fn($c) => [url_publica($c), null], ['', 'planos.php', 'incluir.php', 'incluir-evento.php', 'termos.php', 'privacidade.php']));
+    return web_sitemap_urls(array_map(fn($c) => [url_publica($c), null], ['', 'eventos/', 'planos.php', 'incluir.php', 'incluir-evento.php', 'termos.php', 'privacidade.php']));
 }
 /** Endereços de uma cidade num tipo: cidades = página da cidade; categorias = áreas e tipos com 3+;
  *  comercios = fichas que passam em sql_no_google() (confirmadas, com contato, cidade aberta); eventos = agenda e próximos eventos. */

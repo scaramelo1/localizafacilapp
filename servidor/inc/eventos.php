@@ -247,6 +247,7 @@ function web_pagina_eventos(string $cidade): void {
       <?php endforeach ?>
       </ol></div>
     <?php endif ?>
+    <p><a class="botao contorno" href="<?= h(url('eventos/')) ?>">Eventos de toda a região, com filtros</a></p>
     <?= evento_convite_divulgar($cidade) ?>
   </div></section>
   <?= web_baixe_app($cidade) ?>
@@ -348,6 +349,125 @@ function web_pagina_evento(array $e): void {
     <p><a class="botao contorno" href="<?= h(url_eventos($cidade)) ?>">← Todos os eventos de <?= h($nome_cidade) ?></a></p>
   </div>
   <?= web_baixe_app($cidade) ?>
+</main>
+<?php
+    pagina_fim();
+}
+
+// ---------- 27/12 (pedido do usuário): página "Eventos na região" (/eventos/) com filtros ----------
+const EV_QUANDO = ['' => 'Todos', 'hoje' => 'Hoje', 'fds' => 'Este fim de semana', '7d' => 'Próximos 7 dias', 'mes' => 'Este mês'];
+
+/** Filtros da página (vindos do ?): c (cidade), quando, gratis, q (busca). Valores inválidos viram vazio. */
+function eventos_regiao_filtros(array $g): array {
+    $c = (string)($g['c'] ?? '');
+    $quando = (string)($g['quando'] ?? '');
+    return ['c' => isset(CIDADES[$c]) ? $c : '', 'quando' => isset(EV_QUANDO[$quando]) ? $quando : '',
+        'gratis' => !empty($g['gratis']) ? '1' : '', 'q' => trim(mb_substr((string)($g['q'] ?? ''), 0, 60))];
+}
+/** Período do filtro "quando": [primeiro dia, último dia] ou null (todos). */
+function eventos_regiao_periodo(string $quando): ?array {
+    $hoje = new DateTimeImmutable(hoje());
+    return match ($quando) {
+        'hoje' => [$hoje, $hoje],
+        'fds' => (int)$hoje->format('N') >= 6 ? [$hoje, $hoje->modify('sunday this week')]
+            : [$hoje->modify('friday this week'), $hoje->modify('sunday this week')],
+        '7d' => [$hoje, $hoje->modify('+6 days')],
+        'mes' => [$hoje, $hoje->modify('last day of this month')],
+        default => null,
+    };
+}
+/** Eventos que ainda não terminaram, com os filtros, em ordem cronológica (próxima data, como na inicial). */
+function eventos_regiao(array $f): array {
+    if (!eventos_prontos() || !CIDADES) return [];
+    $cidades = $f['c'] !== '' ? [$f['c']] : array_keys(CIDADES);
+    $sql = 'visivel = 1 AND cidade IN (' . implode(',', array_fill(0, count($cidades), '?')) . ') AND COALESCE(data_fim, data_inicio) >= CURDATE()';
+    $p = $cidades;
+    if ($per = eventos_regiao_periodo($f['quando'])) {
+        $sql .= ' AND data_inicio <= ? AND COALESCE(data_fim, data_inicio) >= ?';
+        array_push($p, $per[1]->format('Y-m-d'), $per[0]->format('Y-m-d'));
+    }
+    if ($f['gratis']) $sql .= " AND preco REGEXP '^(gr[aá]tis|gratuit|entrada (livre|franca))'";
+    if ($f['q'] !== '') {
+        $sql .= ' AND (titulo LIKE ? OR descricao LIKE ? OR local_nome LIKE ?)';
+        $t = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $f['q']) . '%';
+        array_push($p, $t, $t, $t);
+    }
+    return linhas("SELECT * FROM eventos WHERE $sql ORDER BY GREATEST(data_inicio, CURDATE()), data_inicio < CURDATE(),
+        hora_inicio IS NULL, hora_inicio, COALESCE(data_fim, data_inicio), id LIMIT 300", $p);
+}
+/** Endereço da página com os filtros ($muda troca alguns). */
+function url_eventos_regiao(array $f = [], array $muda = []): string {
+    $q = array_filter(array_merge($f, $muda), fn($v) => $v !== '' && $v !== null);
+    return url('eventos/') . ($q ? '?' . http_build_query($q) : '');
+}
+
+function web_pagina_eventos_regiao(array $f): void {
+    $eventos = eventos_regiao($f);
+    $todos = eventos_regiao(['c' => '', 'quando' => '', 'gratis' => '', 'q' => '']);
+    $por_cidade = array_count_values(array_column($todos, 'cidade'));
+    $filtrado = $f['c'] !== '' || $f['quando'] !== '' || $f['gratis'] || $f['q'] !== '';
+    [$trilha, $ld_trilha] = web_trilha([['Eventos na região', null]]);
+    $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Eventos na região',
+        'itemListElement' => array_map(fn($e, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => web_absoluta(url_evento($e)), 'name' => $e['titulo']],
+            $todos, array_keys($todos))];
+    $nomes = array_values(array_map(fn($c) => $c[0], CIDADES));
+    pagina_inicio('Eventos na região: shows, festas e feiras | Localiza Fácil App',
+        'Agenda de eventos de ' . implode(', ', array_slice($nomes, 0, -1)) . ' e ' . end($nomes) . ': shows, festas, feiras, corridas e campeonatos, com data, local e entrada.',
+        'web', ['canonica' => web_absoluta(url('eventos/')), 'noindex' => $filtrado || !$todos, 'head' => web_json_ld($ld_trilha, $ld), 'anuncios' => true]);
+    $chip = fn(string $txt, array $muda, bool $ativo) => '<a href="' . h(url_eventos_regiao($f, $muda)) . '"' . ($ativo ? ' class="ativo" aria-current="true"' : '') . '>' . h($txt) . '</a>';
+    ?>
+<main>
+  <section class="web-topo"><div class="conteudo">
+    <?= $trilha ?>
+    <h1>Eventos na <mark>região</mark></h1>
+    <p class="lead">Shows, festas, feiras, corridas e campeonatos das cidades do Localiza Fácil, em ordem de data.</p>
+  </div></section>
+  <section class="branco"><div class="conteudo">
+    <form class="ev-filtros" method="get" action="<?= h(url('eventos/')) ?>">
+      <label><span>Cidade</span>
+        <select name="c" onchange="this.form.submit()">
+          <option value="">Todas as cidades (<?= count($todos) ?>)</option>
+          <?php foreach (CIDADES as $s => $c): if (empty($por_cidade[$s])) continue; ?>
+            <option value="<?= h($s) ?>"<?= $f['c'] === $s ? ' selected' : '' ?>><?= h($c[0]) ?> (<?= (int)$por_cidade[$s] ?>)</option>
+          <?php endforeach ?>
+        </select></label>
+      <label><span>Procurar</span><input type="search" name="q" value="<?= h($f['q']) ?>" placeholder="Ex.: show, futsal, feira"></label>
+      <label class="marcar"><input type="checkbox" name="gratis" value="1"<?= $f['gratis'] ? ' checked' : '' ?> onchange="this.form.submit()"> Só gratuitos</label>
+      <?php if ($f['quando'] !== ''): ?><input type="hidden" name="quando" value="<?= h($f['quando']) ?>"><?php endif ?>
+      <button class="botao">Filtrar</button>
+    </form>
+    <p class="chips ev-quando"><?php foreach (EV_QUANDO as $k => $txt) echo $chip($txt, ['quando' => $k], $f['quando'] === $k) ?></p>
+
+    <?php if (!$eventos): ?>
+      <p class="aviso ok">Nenhum evento com esses filtros. <?php if ($filtrado): ?><a href="<?= h(url('eventos/')) ?>">Ver todos os eventos</a><?php endif ?></p>
+    <?php else: ?>
+      <p class="discreto"><?= web_qtd(count($eventos), 'evento', 'eventos') ?><?= $filtrado ? ' com esses filtros · <a href="' . h(url('eventos/')) . '">limpar filtros</a>' : '' ?></p>
+      <div class="agenda">
+      <?php $grupo = null; foreach ($eventos as $e):
+          $g = $e['data_inicio'] < hoje() ? 'agora' : ($e['data_inicio'] === hoje() ? 'hoje' : substr($e['data_inicio'], 0, 7));
+          if ($g !== $grupo): if ($grupo !== null) echo '</ol>'; $grupo = $g; ?>
+            <h2 class="agenda-mes"><?= $g === 'agora' ? 'Acontecendo agora' : ($g === 'hoje' ? 'Hoje' : h(ucfirst(MESES[(int)substr($g, 5, 2)]) . (substr($g, 0, 4) !== date('Y') ? ' de ' . substr($g, 0, 4) : ''))) ?></h2>
+            <ol class="agenda-lista agenda-inicio">
+          <?php endif ?>
+          <li><a class="evento-cartao" href="<?= h(url_evento($e)) ?>">
+            <?= evento_folhinha($e) ?>
+            <span class="evento-info">
+              <b><?= h($e['titulo']) ?></b>
+              <span><?= h(evento_quando($e)) ?><?= ($hr = evento_horario($e)) ? ' · ' . h($hr) : '' ?></span>
+              <span>📍 <?= h(($e['local_nome'] ? $e['local_nome'] . ', ' : '') . nome_cidade($e['cidade'])) ?></span>
+              <?php if ($e['preco']): ?><span class="evento-preco"><?= h($e['preco']) ?></span><?php endif ?>
+              <?= evento_faltam_html($e) ?>
+            </span>
+          </a></li>
+      <?php endforeach ?>
+      </ol></div>
+    <?php endif ?>
+    <h2 class="h-pequeno">Agenda de cada cidade</h2>
+    <p class="chips"><?php foreach (CIDADES as $s => $c) echo '<a href="' . h(url_eventos($s)) . '">' . h($c[0]) . (!empty($por_cidade[$s]) ? ' <small>' . (int)$por_cidade[$s] . '</small>' : '') . '</a>' ?></p>
+    <?= evento_convite_divulgar() ?>
+  </div></section>
+  <section class="verde baixe"><div class="conteudo"><h2>Leve o Localiza Fácil no bolso</h2>
+    <p class="intro">A agenda e o comércio da sua cidade no celular, com aviso dos eventos.</p><div class="lojas"><?= botoes_lojas() ?></div></div></section>
 </main>
 <?php
     pagina_fim();

@@ -888,3 +888,9 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     empresas, rede, grupo com várias unidades), 1 pendente (Santos Vet: site com 2 horários). ⬜ 63 dados pendentes
     (WhatsApp 7, Instagram 19, Facebook 17, e-mail 16, serviços 4) em /admin/dados-site.php. ⬜ Pousada Rural Águas da
     Prata (#86550): o site diz que fechou - tirar do app se o usuário confirmar.
+118. ✅ Página "Eventos na região" /eventos/ (27/12, pedido do usuário: "botão ver mais manda para outra página com filtro").
+    inc/eventos.php: eventos_regiao() + web_pagina_eventos_regiao(); rota em publico/web.php. Filtros por GET: c (cidade,
+    com contagem), quando (hoje, fds, 7d, mes), gratis, q (nome/descrição/local). Ordem cronológica pela próxima data
+    (igual à inicial); grupos Acontecendo agora / Hoje / mês; cartão com cidade, entrada e "faltam". Sem filtro: cache e
+    Google (sitemap-paginas); com filtro: noindex e montada na hora. Inicial: 6 eventos + "Ver todos os eventos (N) e filtrar";
+    agenda de cada cidade: botão "Eventos de toda a região". site.css v78.
