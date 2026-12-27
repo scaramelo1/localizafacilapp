@@ -62,8 +62,11 @@ function recusar_evento(int $id, int $admin_id): ?array {
 function eventos_proximos_todas(int $limite = 6): array {
     if (!eventos_prontos() || !CIDADES) return [];
     $marcas = implode(',', array_fill(0, count(CIDADES), '?'));
+    // 27/12 (pedido do usuário: "ordene por ordem cronológica"): pela PRÓXIMA data - o que está acontecendo conta como
+    // hoje; no mesmo dia, primeiro o que começa hoje, depois o que já vinha acontecendo; depois pela hora
     return linhas("SELECT * FROM eventos WHERE visivel = 1 AND cidade IN ($marcas) AND COALESCE(data_fim, data_inicio) >= CURDATE()
-        ORDER BY data_inicio, hora_inicio IS NULL, hora_inicio, id LIMIT $limite", array_keys(CIDADES));
+        ORDER BY GREATEST(data_inicio, CURDATE()), data_inicio < CURDATE(), hora_inicio IS NULL, hora_inicio, COALESCE(data_fim, data_inicio), id
+        LIMIT $limite", array_keys(CIDADES));
 }
 function eventos_contar(string $cidade): int {
     if (!eventos_prontos()) return 0;
@@ -90,11 +93,12 @@ function evento_capa_dados(array $e): array {
     $f = $e['data_fim'] && $e['data_fim'] !== $e['data_inicio'] ? strtotime($e['data_fim']) : null;
     $p = trim((string)$e['preco']);
     $selo = $p === '' ? '' : (preg_match('/^(gr[aá]tis|gratuit[oa]|entrada (livre|franca))/iu', $p) ? 'Entrada gratuita' : mb_substr('Entrada: ' . $p, 0, 40));
+    [$cima, $dia, $fim, $mes] = evento_folha_partes($e);
     return [
         'titulo' => $e['titulo'],
-        'semana' => mb_strtoupper(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3)),
-        'dia' => date('j', $i) . ($f ? '–' . date('j', $f) : ''),
-        'mes' => mb_strtoupper(mb_substr(MESES[(int)date('n', $f ?: $i)], 0, 3)),
+        'semana' => $cima,
+        'dia' => $dia . ($fim ? '–' . $fim : ''),
+        'mes' => $mes,
         'quando' => ucfirst(evento_quando($e)) . ($e['hora_inicio'] ? ' · ' . hora_curta($e['hora_inicio']) : ''),
         'local' => (string)($e['local_nome'] ?: $e['endereco']),
         'selo' => $selo,
@@ -176,12 +180,25 @@ function evento_convite_divulgar(?string $cidade = null): string {
         . '<a class="botao amarelo" href="' . h(url('incluir-evento.php' . ($cidade ? '?cidade=' . rawurlencode($cidade) : ''))) . '">Divulgar um evento</a></div>';
 }
 
-/** Folhinha do calendário (dia da semana, número, mês). */
-function evento_folhinha(array $e): string {
+/**
+ * Partes da folhinha: [em cima, dia, fim (dia final ou null), mês]. 27/12: já acontecendo = "ATÉ" + dia e mês do fim;
+ * vários dias no mesmo mês = "5–31 JAN"; mês diferente = só o começo ("5 JAN"; o texto ao lado diz até quando).
+ * Antes saía "6–6 JAN" para 06/11 a 06/01 (dia do começo com o mês do fim).
+ */
+function evento_folha_partes(array $e): array {
     $i = strtotime($e['data_inicio']);
     $f = $e['data_fim'] && $e['data_fim'] !== $e['data_inicio'] ? strtotime($e['data_fim']) : null;
-    return '<span class="folhinha" aria-hidden="true"><small>' . h(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3)) . '</small><b>' . date('j', $i)
-        . ($f ? '<i>–' . date('j', $f) . '</i>' : '') . '</b><small>' . h(mb_substr(MESES[(int)date('n', $f ?: $i)], 0, 3)) . '</small></span>';
+    $mes = fn($t) => mb_strtoupper(mb_substr(MESES[(int)date('n', $t)], 0, 3));
+    if ($f && $e['data_inicio'] < hoje()) return ['ATÉ', date('j', $f), null, $mes($f)];
+    $sem = mb_strtoupper(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3));
+    if ($f && date('n Y', $i) === date('n Y', $f)) return [$sem, date('j', $i), date('j', $f), $mes($i)];
+    return [$sem, date('j', $i), null, $mes($i)];
+}
+/** Folhinha do calendário (dia da semana, número, mês). */
+function evento_folhinha(array $e): string {
+    [$cima, $dia, $fim, $mes] = evento_folha_partes($e);
+    return '<span class="folhinha" aria-hidden="true"><small>' . h($cima) . '</small><b>' . $dia
+        . ($fim ? '<i>–' . $fim . '</i>' : '') . '</b><small>' . h($mes) . '</small></span>';
 }
 
 /** Página da agenda da cidade. */

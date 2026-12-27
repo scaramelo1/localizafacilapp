@@ -29,10 +29,10 @@ function evento_app(array $e, bool $completo): array {
         'data' => $e['data_inicio'],
         // grupo da lista: "Acontecendo agora", "Novembro", "Fevereiro de 2027"
         'grupo' => $acontecendo ? 'Acontecendo agora' : ucfirst(MESES[(int)date('n', $i)]) . (date('Y', $i) !== date('Y') ? ' de ' . date('Y', $i) : ''),
-        // folhinha do calendário
-        'semana' => mb_strtoupper(mb_substr(DIAS_SEMANA[(int)date('w', $i)], 0, 3)),
-        'dia' => date('j', $i) . ($f ? ' a ' . date('j', $f) : ''),
-        'mes' => mb_strtoupper(mb_substr(MESES[(int)date('n', $f ?: $i)], 0, 3)),
+        // folhinha do calendário (27/12: as mesmas regras do site, evento_folha_partes)
+        'semana' => ($fp = evento_folha_partes($e))[0],
+        'dia' => $fp[1] . ($fp[2] ? ' a ' . $fp[2] : ''),
+        'mes' => $fp[3],
         // 26/12: "faltam N dias" vai também dentro do 'quando', para aparecer no app que já está na Play
         'quando' => ucfirst(evento_quando($e)) . (($ft = evento_faltam($e)) ? ' · ' . $ft : ''),
         'faltam' => $ft,
