@@ -863,3 +863,8 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     /var/lib/guia-novo/eventos-capas/<id>-<marca>.jpg (marca = dados do evento: muda sozinha ao editar).
     evento_capa_url() em inc/eventos.php: cartaz enviado ou capa. Usada na página do evento (img + og:image do WhatsApp) e
     na API (só na tela do evento; a lista do site e do app continua só com o cartaz). App da Play já mostra (sem versão nova).
+    27/12, ajuste pedido pelo usuário ("não gostei, deixe isso somente quando a pessoa clicar em compartilhar"): a capa
+    automática saiu da página e da tela do evento (lá só aparece cartaz enviado, como antes). A capa fica para:
+    og:image (prévia do link no WhatsApp), botão "Compartilhar" novo na página do site (navigator.share com o arquivo e o
+    link; sem suporte a arquivo, só o link; no computador, baixa a imagem) e, no app 1.20.0, "Compartilhar" da tela do
+    evento com "Com imagem (Stories e Status)" ou "Só o link" (compartilharEvento() em src/compartilhar.ts; API manda 'capa').

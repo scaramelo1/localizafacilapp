@@ -244,7 +244,8 @@ function web_pagina_evento(array $e): void {
     [$nome_cidade, , $uf] = CIDADES[$cidade];
     [$trilha, $ld_trilha] = web_trilha([["$nome_cidade - $uf", url_cidade($cidade)], ['Eventos', url_eventos($cidade)], [$e['titulo'], null]]);
     $url = web_absoluta(url_evento($e));
-    $imagem = evento_capa_url($e);   // 27/12: cartaz ou capa automática
+    $imagem = $e['imagem'] ? foto_url($e['imagem']) : null;   // na página: só o cartaz enviado (como antes)
+    $capa = evento_capa_url($e);   // 27/12 (passo 115): cartaz ou capa automática - só para compartilhar e na prévia do link
     $oficial = evento_link_oficial($e);
     $terminou = evento_terminou($e);
     $quando = evento_quando($e); $hr = evento_horario($e);
@@ -258,13 +259,13 @@ function web_pagina_evento(array $e): void {
             'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => $e['endereco'], 'addressLocality' => $nome_cidade, 'addressRegion' => $uf, 'addressCountry' => 'BR'])]];
     if ($e['data_fim'] || $e['hora_fim']) $ld['endDate'] = ($e['data_fim'] ?: $e['data_inicio']) . ($e['hora_fim'] ? 'T' . substr($e['hora_fim'], 0, 5) . ':00-03:00' : '');
     if ($e['descricao']) $ld['description'] = mb_substr($e['descricao'], 0, 500);
-    if ($imagem) $ld['image'] = [$imagem];
+    $ld['image'] = [$capa];
     if ($oficial) $ld['sameAs'] = $oficial;
 
     $descricao = $e['titulo'] . ' em ' . $nome_cidade . ' (' . $uf . '): ' . $quando . ($hr ? ", $hr" : '') . ($onde ? ", $onde" : '') . '.'
         . ($e['descricao'] ? ' ' . mb_substr(preg_replace('/\s+/u', ' ', $e['descricao']), 0, 160) : '');
     pagina_inicio($e['titulo'] . " - $nome_cidade | Eventos | Localiza Fácil App", mb_substr($descricao, 0, 300), 'web',
-        ['canonica' => $url, 'imagem' => $imagem, 'noindex' => $terminou || !cidade_no_google((string)$e['cidade']), 'head' => web_json_ld($ld, $ld_trilha), 'anuncios' => true]);
+        ['canonica' => $url, 'imagem' => $capa, 'noindex' => $terminou || !cidade_no_google((string)$e['cidade']), 'head' => web_json_ld($ld, $ld_trilha), 'anuncios' => true]);
     ?>
 <main class="ficha">
   <div class="conteudo">
@@ -284,7 +285,34 @@ function web_pagina_evento(array $e): void {
         <?php if ($oficial): ?><a class="botao amarelo" href="<?= h($oficial) ?>" rel="noopener" target="_blank">Página oficial do evento</a><?php endif ?>
         <?php if (!$terminou): ?><a class="botao contorno" href="<?= h(evento_google_agenda($e)) ?>" rel="nofollow noopener" target="_blank">Salvar na minha agenda</a><?php endif ?>
         <?php if ($mapa): ?><a class="botao contorno" href="<?= h($mapa) ?>" rel="nofollow noopener" target="_blank">Como chegar</a><?php endif ?>
+        <button type="button" class="botao contorno" id="ev-compartilhar">Compartilhar</button>
       </div>
+      <script>
+        // 27/12 (passo 115): compartilhar com a imagem do evento (capa automática ou cartaz) pelo compartilhar do celular;
+        // sem suporte a arquivo, manda só o link; no computador, baixa a imagem. A imagem é baixada antes do toque
+        // (o celular só deixa abrir o compartilhar logo depois do toque).
+        (function () {
+          var b = document.getElementById('ev-compartilhar'); if (!b) return;
+          var capa = <?= json_encode($capa) ?>, link = <?= json_encode($url) ?>;
+          var texto = <?= json_encode($e['titulo'] . ' - ' . ucfirst($quando) . ($hr ? ', ' . $hr : '') . ($onde ? ', ' . $onde : '') . '. Veja no Localiza Fácil:') ?>;
+          var arquivo = null;
+          setTimeout(function () {
+            fetch(capa).then(function (r) { return r.blob(); }).then(function (bl) {
+              try { arquivo = new File([bl], 'evento-localiza-facil.jpg', { type: 'image/jpeg' }); } catch (e) {}
+            }).catch(function () {});
+          }, 1200);
+          b.addEventListener('click', function () {
+            if (arquivo && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+              navigator.share({ files: [arquivo], text: texto + '\n' + link }).catch(function () {});
+            } else if (navigator.share) {
+              navigator.share({ title: document.title, text: texto, url: link }).catch(function () {});
+            } else {
+              var a = document.createElement('a'); a.href = capa; a.download = 'evento-localiza-facil.jpg';
+              document.body.appendChild(a); a.click(); a.remove();
+            }
+          });
+        })();
+      </script>
 
       <div class="ficha-colunas">
         <div>

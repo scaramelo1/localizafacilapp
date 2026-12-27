@@ -2,10 +2,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { chamar, type Evento } from '../../api/cliente';
 import { tokenDoAparelho } from '../../avisos';
+import { compartilharEvento } from '../../compartilhar';
 import { Cabecalho } from '../../componentes/Cabecalho';
 import { Folhinha } from '../../componentes/Folhinha';
 import { Botao, Carregando, Falha, useCarregar } from '../../componentes/ui';
@@ -63,7 +64,8 @@ export default function TelaEvento() {
     );
 
   const abrir = (link: string) => Linking.openURL(link).catch(() => Alert.alert('Não foi possível abrir', 'Tente de novo em instantes.'));
-  const compartilhar = () => Share.share({ message: `${e.titulo} - ${e.quando}${e.horario ? `, ${e.horario}` : ''}. ${e.site}` });
+  // 27/12 (passo 115): com a imagem do evento (capa automatica ou cartaz) ou so o link
+  const compartilhar = () => compartilharEvento(e);
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>

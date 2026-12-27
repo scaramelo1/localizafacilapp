@@ -226,6 +226,8 @@ export interface Evento extends EventoResumo {
   site: string;
   /** 26/12: este aparelho pediu "Me lembrar" (so vem quando o app manda o token). */
   lembrar?: boolean;
+  /** 27/12: imagem para compartilhar (cartaz ou capa automatica do site). */
+  capa?: string;
 }
 
 export interface Usuario {

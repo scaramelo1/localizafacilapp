@@ -55,9 +55,8 @@ function evento_app(array $e, bool $completo): array {
             'site' => url_publica(ltrim(url_evento($e), '/')),
         ];
     }
-    // 27/12 (passo 115): na tela do evento, o cartaz ou a capa automática (na lista continua só o cartaz).
-    // Atribuição direta: o += acima não troca a chave 'imagem' que já veio da parte comum.
-    if ($completo) $r['imagem'] = evento_capa_url($e);
+    // 27/12 (passo 115): imagem para compartilhar (cartaz ou capa automática); 'imagem' continua só o cartaz
+    if ($completo) $r['capa'] = evento_capa_url($e);
     return $r;
 }
 

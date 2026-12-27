@@ -7,7 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform, Share, ToastAndroid } from 'react-native';
 
-import { registrarContato, type Profissional } from './api/cliente';
+import { registrarContato, type Evento, type Profissional } from './api/cliente';
 
 const URL_SITE = 'https://localizafacilapp.com.br';
 
@@ -50,6 +50,46 @@ export function compartilharFicha(p: Profissional) {
   Alert.alert('Compartilhar', 'Como você quer compartilhar este lugar?', [
     { text: 'Com imagem (Stories e Status)', onPress: () => { comImagem(p, link); } },
     { text: 'Só o link (conversa)', onPress: () => { soLink(p, link); } },
+    { text: 'Cancelar', style: 'cancel' },
+  ]);
+}
+
+// ---------- 27/12 (passo 115): eventos ----------
+// Com imagem: a capa do evento (cartaz ou capa automatica do site, 1600x1000, com dia, nome, hora e local).
+function textoEvento(e: Evento) {
+  return `${e.titulo} - ${e.quando}${e.horario ? `, ${e.horario}` : ''}${e.local ? `, ${e.local}` : ''}`;
+}
+
+async function eventoSoLink(e: Evento) {
+  try {
+    await Share.share({ message: `${textoEvento(e)}\n${e.site}` });
+  } catch {
+    // cancelou: nada a fazer
+  }
+}
+
+async function eventoComImagem(e: Evento) {
+  try {
+    if (!e.capa || !(await Sharing.isAvailableAsync())) {
+      await eventoSoLink(e);
+      return;
+    }
+    const destino = new File(Paths.cache, `localiza-facil-evento-${e.id}.jpg`);
+    if (destino.exists) destino.delete();   // o evento pode ter mudado: baixa de novo
+    const arquivo = await File.downloadFileAsync(e.capa, destino);
+    await Clipboard.setStringAsync(e.site);
+    aviso('Link copiado! No Stories, toque no adesivo Link e cole. No WhatsApp, cole na legenda.');
+    await Sharing.shareAsync(arquivo.uri, { mimeType: 'image/jpeg', UTI: 'public.jpeg', dialogTitle: `Compartilhar ${e.titulo}` });
+  } catch {
+    await eventoSoLink(e);
+  }
+}
+
+/** Pergunta como compartilhar o evento: com a imagem (Stories e Status) ou so o link (conversas). */
+export function compartilharEvento(e: Evento) {
+  Alert.alert('Compartilhar', 'Como você quer compartilhar este evento?', [
+    { text: 'Com imagem (Stories e Status)', onPress: () => { eventoComImagem(e); } },
+    { text: 'Só o link (conversa)', onPress: () => { eventoSoLink(e); } },
     { text: 'Cancelar', style: 'cancel' },
   ]);
 }
