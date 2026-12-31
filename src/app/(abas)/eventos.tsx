@@ -88,18 +88,18 @@ export default function TelaEventos() {
 }
 
 const estilos = StyleSheet.create({
-  grupo: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde, marginHorizontal: 16, marginTop: 20, marginBottom: 10 },
+  grupo: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde, marginHorizontal: 16, marginTop: 20, marginBottom: 10 },
   cartao: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 12, padding: 12 },
-  titulo: { fontSize: fonte.normal + 1, fontWeight: '900', color: cores.verde },
+  titulo: { fontSize: fonte.normal + 1, fontWeight: '700', color: cores.verde },
   linha: { fontSize: fonte.pequena - 1, color: cores.textoSuave },
   preco: {
     alignSelf: 'flex-start',
     marginTop: 4,
     backgroundColor: cores.fundoSuave,
     color: cores.verde,
-    fontWeight: '900',
+    fontWeight: '700',
     fontSize: 14,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 2,
     overflow: 'hidden',

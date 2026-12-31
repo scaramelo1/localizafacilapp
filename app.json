@@ -6,7 +6,7 @@
       "ios",
       "android"
     ],
-    "version": "1.21.0",
+    "version": "1.22.0",
     "scheme": "achafacil",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,7 +20,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#005C38"
+          "backgroundColor": "#0D4F30"
         }
       ],
       [
@@ -33,7 +33,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notificacao.png",
-          "color": "#005C38"
+          "color": "#0D4F30"
         }
       ]
     ],
@@ -47,7 +47,7 @@
     "android": {
       "package": "br.com.fsadesigner.achafacil",
       "adaptiveIcon": {
-        "backgroundColor": "#005C38",
+        "backgroundColor": "#0D4F30",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,

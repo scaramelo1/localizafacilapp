@@ -121,14 +121,14 @@ export default function TelaMeuNegocio() {
 }
 
 const estilos = StyleSheet.create({
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.texto, marginTop: 20, marginBottom: 12, marginHorizontal: 16 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.texto, marginTop: 20, marginBottom: 12, marginHorizontal: 16 },
   cartao: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginBottom: 12, overflow: 'hidden', borderWidth: 2 },
   marcado: { borderColor: cores.verde, backgroundColor: cores.verdeClaro },
-  nome: { fontSize: fonte.normal + 1, fontWeight: '900', color: cores.texto },
+  nome: { fontSize: fonte.normal + 1, fontWeight: '700', color: cores.texto },
   tipo: { fontSize: fonte.pequena - 1, color: cores.textoSuave, marginTop: 2 },
-  ja: { fontSize: 14, fontWeight: '800', color: cores.destaque, marginTop: 2 },
+  ja: { fontSize: 14, fontWeight: '700', color: cores.destaque, marginTop: 2 },
   naoAchei: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 8 },
-  link: { color: cores.verde, fontSize: fonte.pequena + 1, fontWeight: '800', textDecorationLine: 'underline' },
+  link: { color: cores.verde, fontSize: fonte.pequena + 1, fontWeight: '700', textDecorationLine: 'underline' },
   rodape: { padding: 16, paddingBottom: 24, borderTopWidth: 1, borderColor: cores.borda, backgroundColor: cores.cartao },
   dica: { fontSize: 14, color: cores.textoSuave, textAlign: 'center', marginTop: 8 },
 });

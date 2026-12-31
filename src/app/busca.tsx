@@ -394,7 +394,7 @@ function Escolha({
       {aberto &&
         opcoes.map(([nome, n]) => (
           <Pressable key={nome} accessibilityRole="button" onPress={() => aoEscolher(nome)} style={[estilos.opcao, { borderTopWidth: 1, borderColor: cores.borda, paddingLeft: 52 }]}>
-            <Text style={[estilos.opcaoTexto, { flex: 1 }, nome === valor && { color: cores.verde, fontWeight: '900' }]} numberOfLines={1}>
+            <Text style={[estilos.opcaoTexto, { flex: 1 }, nome === valor && { color: cores.verde, fontWeight: '700' }]} numberOfLines={1}>
               {nome}
             </Text>
             <Text style={estilos.sub}>{n}</Text>
@@ -405,20 +405,20 @@ function Escolha({
 }
 
 const estilos = StyleSheet.create({
-  titulo: { fontSize: 26, fontWeight: '900', color: cores.texto },
+  titulo: { fontSize: 26, fontWeight: '700', color: cores.texto },
   sub: { fontSize: fonte.pequena - 1, color: cores.textoSuave, marginTop: 2 },
   // 19/11 (passo 107): sugestões com o campo vazio e aviso da busca corrigida
   sugTopo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sugTitulo: { fontSize: fonte.media, fontWeight: '900', color: cores.texto },
-  sugLimpar: { fontSize: fonte.pequena, fontWeight: '800', color: cores.verde },
+  sugTitulo: { fontSize: fonte.media, fontWeight: '700', color: cores.texto },
+  sugLimpar: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
   sugLista: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   avisoBusca: { fontSize: fonte.pequena - 1, color: cores.verde, backgroundColor: cores.fundoSuave, borderRadius: 12, padding: 10, marginTop: -4, marginBottom: 10 },
   linhaBusca: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
   campo: { ...cartao, flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingHorizontal: 12 },
   campoTexto: { flex: 1, fontSize: fonte.normal, color: cores.texto, minHeight: 52 },
-  botaoFiltro: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 56, paddingHorizontal: 14, borderRadius: 16, backgroundColor: cores.amarelo },
-  botaoFiltroTexto: { fontSize: fonte.pequena, fontWeight: '900', color: cores.verde },
-  rotulo: { fontSize: fonte.media, fontWeight: '900', color: cores.texto, marginTop: 22, marginBottom: 8 },
+  botaoFiltro: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 56, paddingHorizontal: 14, borderRadius: 10, backgroundColor: cores.amarelo },
+  botaoFiltroTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
+  rotulo: { fontSize: fonte.media, fontWeight: '700', color: cores.texto, marginTop: 22, marginBottom: 8 },
   grupo: { ...cartao, overflow: 'hidden' },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14 },
   opcaoTexto: { fontSize: fonte.normal, color: cores.texto, fontWeight: '600' },

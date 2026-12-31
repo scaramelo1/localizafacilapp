@@ -25,6 +25,8 @@ export interface Cidade {
   /** Centro da cidade, para achar a cidade pela localização do celular (vem do servidor; pode faltar). */
   lat?: number;
   lng?: number;
+  /** Foto do cabeçalho da tela inicial (servidor de 31/12 em diante; pode faltar). */
+  foto?: string;
 }
 
 export interface Estado {

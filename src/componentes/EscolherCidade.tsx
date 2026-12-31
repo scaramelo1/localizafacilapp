@@ -312,7 +312,7 @@ export function EscolherCidade({
                             }}
                             style={[estilos.opcao, queroUf === uf && { backgroundColor: cores.verdeClaro }]}
                           >
-                            <Text style={[estilos.opcaoTexto, queroUf === uf && { color: cores.verde, fontWeight: '900' }]}>{nome}</Text>
+                            <Text style={[estilos.opcaoTexto, queroUf === uf && { color: cores.verde, fontWeight: '700' }]}>{nome}</Text>
                             <Text style={estilos.opcaoUf}>{uf}</Text>
                           </Pressable>
                         ))}
@@ -397,26 +397,26 @@ function Aviso({ icone, texto, botao }: { icone: keyof typeof MaterialCommunityI
 const estilos = StyleSheet.create({
   fundo: { backgroundColor: cores.fundo, zIndex: 10 },
   estados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.texto, marginTop: 10, marginBottom: 10 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.texto, marginTop: 10, marginBottom: 10 },
   cidade: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 10, borderWidth: 2 },
   marcada: { borderColor: cores.verde, backgroundColor: cores.verdeClaro },
-  nome: { fontSize: fonte.normal, fontWeight: '900', color: cores.texto },
+  nome: { fontSize: fonte.normal, fontWeight: '700', color: cores.texto },
   sub: { fontSize: 14, color: cores.textoSuave, marginTop: 1 },
   aviso: { ...cartao, padding: 14, marginBottom: 10 },
   avisoTexto: { fontSize: fonte.pequena, color: cores.texto, lineHeight: 22 },
-  quero: { ...cartao, padding: 16, marginTop: 18, borderWidth: 2, borderColor: cores.amarelo, backgroundColor: cores.cartao },
-  queroTitulo: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde },
+  quero: { ...cartao, padding: 16, marginTop: 18, borderWidth: 1, borderColor: cores.amarelo, backgroundColor: cores.cartao },
+  queroTitulo: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde },
   queroErro: { fontSize: fonte.pequena, color: cores.erro, marginTop: 8, fontWeight: '700' },
-  queroRotulo: { fontSize: fonte.pequena, fontWeight: '900', color: cores.texto, marginTop: 6, marginBottom: 8 },
-  queroOk: { fontSize: fonte.pequena, fontWeight: '800', color: cores.verde, marginTop: 8 },
-  select: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao, marginBottom: 8 },
+  queroRotulo: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto, marginTop: 6, marginBottom: 8 },
+  queroOk: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde, marginTop: 8 },
+  select: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao, marginBottom: 8 },
   selectTexto: { flex: 1, fontSize: fonte.normal, fontWeight: '700', color: cores.texto },
   modalFundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
   modalCaixa: { ...cartao, maxHeight: '80%', paddingVertical: 12 },
-  modalTitulo: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde, paddingHorizontal: 18, paddingBottom: 8 },
+  modalTitulo: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde, paddingHorizontal: 18, paddingBottom: 8 },
   opcao: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingHorizontal: 18, borderTopWidth: 1, borderColor: cores.borda },
   opcaoTexto: { flex: 1, fontSize: fonte.normal, color: cores.texto },
-  opcaoUf: { fontSize: 15, fontWeight: '800', color: cores.textoSuave },
+  opcaoUf: { fontSize: 15, fontWeight: '700', color: cores.textoSuave },
   sugestao: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 12, borderBottomWidth: 1, borderColor: cores.borda },
   sugestaoTexto: { fontSize: fonte.normal - 1, color: cores.texto, flex: 1 },
   vazio: { fontSize: fonte.normal, color: cores.textoSuave, textAlign: 'center', marginTop: 16 },

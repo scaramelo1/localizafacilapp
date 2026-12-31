@@ -91,6 +91,6 @@ const estilos = StyleSheet.create({
   fundo: { backgroundColor: cores.verde, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
   logo: { width: LOGO, height: LOGO },
   textos: { position: 'absolute', top: '50%', marginTop: 70, alignItems: 'center' },
-  titulo: { fontSize: 40, fontWeight: '900', color: '#FFFFFF', letterSpacing: 0.5 },
+  titulo: { fontSize: 40, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.5 },
   lema: { fontSize: fonte.media, color: '#FFFFFF', fontWeight: '700', textAlign: 'center', marginTop: 10, lineHeight: 28 },
 });

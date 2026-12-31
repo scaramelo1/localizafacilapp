@@ -62,12 +62,12 @@ export function Horarios({ lista }: { lista: HorarioCampo[] }) {
 
 const estilos = StyleSheet.create({
   caixa: { paddingVertical: 12 },
-  titulo: { fontSize: fonte.normal - 1, fontWeight: '800', color: cores.texto },
-  agora: { fontSize: fonte.pequena - 1, fontWeight: '800', marginTop: 2 },
+  titulo: { fontSize: fonte.normal - 1, fontWeight: '700', color: cores.texto },
+  agora: { fontSize: fonte.pequena - 1, fontWeight: '700', marginTop: 2 },
   tabela: { marginTop: 10, marginLeft: 40, gap: 8 },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   dia: { width: 132, fontSize: fonte.pequena - 1, color: cores.texto },
   horas: { flex: 1, fontSize: fonte.pequena - 1, color: cores.texto },
-  hoje: { fontWeight: '900' },
+  hoje: { fontWeight: '700' },
   nota: { fontSize: 13, color: cores.textoSuave, marginTop: 10, marginLeft: 40 },
 });

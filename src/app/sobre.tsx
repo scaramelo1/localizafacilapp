@@ -44,7 +44,7 @@ export default function TelaSobre() {
 
 const estilos = StyleSheet.create({
   figura: { backgroundColor: cores.verdeClaro, borderRadius: RAIO, paddingTop: 16, overflow: 'hidden' },
-  titulo: { fontSize: 26, fontWeight: '900', color: cores.verde, marginTop: 18, lineHeight: 31 },
+  titulo: { fontSize: 26, fontWeight: '700', color: cores.verde, marginTop: 18, lineHeight: 31 },
   texto: { fontSize: fonte.normal - 1, color: cores.texto, lineHeight: 25, marginTop: 8 },
   versao: { fontSize: 14, color: cores.textoSuave, textAlign: 'center', marginTop: 16 },
 });

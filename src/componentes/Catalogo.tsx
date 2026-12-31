@@ -36,7 +36,7 @@ export function Catalogo({ id, loja, catalogo }: { id: number; loja: string; cat
       {comPedido && outra ? (
         <Pressable onPress={() => router.push(`/profissional/${outra.pid}?origem=link`)} style={estilos.outra}>
           <Text style={estilos.outraTexto}>
-            Você tem um pedido aberto em <Text style={{ fontWeight: '900', color: cores.verde }}>{outra.nome}</Text>. Só dá para pedir de uma loja por vez.
+            Você tem um pedido aberto em <Text style={{ fontWeight: '700', color: cores.verde }}>{outra.nome}</Text>. Só dá para pedir de uma loja por vez.
           </Text>
         </Pressable>
       ) : null}
@@ -117,28 +117,28 @@ export function Catalogo({ id, loja, catalogo }: { id: number; loja: string; cat
 }
 
 const estilos = StyleSheet.create({
-  validade: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: cores.amarelo, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginTop: 6 },
-  validadeTexto: { fontWeight: '800', color: cores.verde, fontSize: fonte.pequena },
+  validade: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: cores.amarelo, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5, marginTop: 6 },
+  validadeTexto: { fontWeight: '700', color: cores.verde, fontSize: fonte.pequena },
   atualizado: { color: cores.textoSuave, fontSize: fonte.pequena, marginTop: 6 },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde, marginBottom: 4 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde, marginBottom: 4 },
   item: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: cores.borda, borderStyle: 'dashed' },
   foto: { width: 68, height: 68, borderRadius: 12, backgroundColor: '#fffbea' },
   linha: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  nome: { flex: 1, fontWeight: '800', fontSize: fonte.normal, color: cores.texto },
-  preco: { fontWeight: '900', fontSize: fonte.normal, color: cores.verde },
+  nome: { flex: 1, fontWeight: '700', fontSize: fonte.normal, color: cores.texto },
+  preco: { fontWeight: '700', fontSize: fonte.normal, color: cores.verde },
   precoDe: { color: '#9a9a9a', textDecorationLine: 'line-through', fontSize: fonte.pequena, fontWeight: '700' },
   pequeno: { fontSize: fonte.pequena, fontWeight: '700', color: cores.textoSuave },
-  selo: { fontSize: 12, fontWeight: '800', backgroundColor: cores.fundoSuave, color: '#7a5b00', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
+  selo: { fontSize: 12, fontWeight: '700', backgroundColor: cores.fundoSuave, color: '#7a5b00', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 1, overflow: 'hidden' },
   desc: { color: cores.textoSuave, fontSize: fonte.pequena, marginTop: 3, lineHeight: 20 },
-  etiqueta: { fontSize: 12, fontWeight: '800', backgroundColor: cores.verdeClaro, color: cores.verde, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
-  pedir: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderWidth: 2, borderColor: cores.whatsapp, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5, marginTop: 8 },
-  pedirTexto: { fontWeight: '800', color: cores.whatsapp, fontSize: fonte.pequena },
+  etiqueta: { fontSize: 12, fontWeight: '700', backgroundColor: cores.verdeClaro, color: cores.verde, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
+  pedir: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderWidth: 1, borderColor: cores.whatsapp, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 5, marginTop: 8 },
+  pedirTexto: { fontWeight: '700', color: cores.whatsapp, fontSize: fonte.pequena },
   aviso: { color: cores.textoSuave, fontSize: fonte.pequena, marginTop: 14, lineHeight: 20 },
-  outra: { backgroundColor: cores.fundoSuave, borderWidth: 2, borderColor: cores.amarelo, borderRadius: 14, padding: 12, marginTop: 8 },
+  outra: { backgroundColor: cores.fundoSuave, borderWidth: 1, borderColor: cores.amarelo, borderRadius: 10, padding: 12, marginTop: 8 },
   outraTexto: { fontSize: fonte.pequena, color: cores.texto, lineHeight: 21 },
-  adicionar: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderWidth: 2, borderColor: cores.verde, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6, marginTop: 8 },
-  adicionarTexto: { fontWeight: '900', color: cores.verde, fontSize: fonte.pequena },
-  qtd: { flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'flex-start', backgroundColor: cores.verde, borderRadius: 999, padding: 4, marginTop: 8 },
+  adicionar: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderWidth: 1, borderColor: cores.verde, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6, marginTop: 8 },
+  adicionarTexto: { fontWeight: '700', color: cores.verde, fontSize: fonte.pequena },
+  qtd: { flexDirection: 'row', alignItems: 'center', gap: 14, alignSelf: 'flex-start', backgroundColor: cores.verde, borderRadius: 8, padding: 4, marginTop: 8 },
   qtdBotao: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  qtdN: { color: '#fff', fontWeight: '900', fontSize: fonte.normal, minWidth: 18, textAlign: 'center' },
+  qtdN: { color: '#fff', fontWeight: '700', fontSize: fonte.normal, minWidth: 18, textAlign: 'center' },
 });

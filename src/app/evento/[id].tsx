@@ -140,11 +140,11 @@ function Linha({ icone, titulo, texto }: { icone: NomeIcone; titulo: string; tex
 
 const estilos = StyleSheet.create({
   capa: { width: '100%', aspectRatio: 16 / 10, backgroundColor: cores.verdeClaro },
-  titulo: { fontSize: fonte.titulo - 4, fontWeight: '900', color: cores.verde, lineHeight: 32 },
+  titulo: { fontSize: fonte.titulo - 4, fontWeight: '700', color: cores.verde, lineHeight: 32 },
   sub: { fontSize: fonte.normal, color: cores.textoSuave },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde },
   texto: { fontSize: fonte.normal, color: cores.texto, lineHeight: 26 },
-  linhaTitulo: { fontSize: fonte.pequena, fontWeight: '900', color: cores.verde },
+  linhaTitulo: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
   nota: { fontSize: fonte.pequena - 1, color: cores.textoSuave },
   aviso: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: '#FDECEC' },
 });

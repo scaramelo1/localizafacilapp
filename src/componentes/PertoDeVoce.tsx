@@ -198,11 +198,11 @@ export function PertoDeVoce({ semLocalizacao }: { semLocalizacao?: React.ReactNo
 const estilos = StyleSheet.create({
   convite: { ...cartao, padding: 18, alignItems: 'center', gap: 10, marginBottom: 12 },
   conviteIcone: { width: 64, height: 64, borderRadius: 32, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
-  conviteTitulo: { fontSize: fonte.media, fontWeight: '900', color: cores.texto, textAlign: 'center' },
+  conviteTitulo: { fontSize: fonte.media, fontWeight: '700', color: cores.texto, textAlign: 'center' },
   conviteTexto: { fontSize: fonte.pequena, color: cores.textoSuave, textAlign: 'center' },
   atalhos: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   vazio: { fontSize: fonte.pequena, color: cores.textoSuave, textAlign: 'center', paddingVertical: 20 },
   atualizar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44 },
-  atualizarTexto: { fontSize: fonte.pequena, fontWeight: '800', color: cores.destaque },
+  atualizarTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.destaque },
   nota: { fontSize: 13, color: cores.textoSuave, textAlign: 'center' },
 });

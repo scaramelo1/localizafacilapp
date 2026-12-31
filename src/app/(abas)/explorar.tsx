@@ -63,6 +63,6 @@ export default function TelaAreas() {
 
 const estilos = StyleSheet.create({
   area: { ...cartao, overflow: 'hidden' },
-  nome: { fontSize: fonte.normal - 1, fontWeight: '900', color: cores.texto },
+  nome: { fontSize: fonte.normal - 1, fontWeight: '700', color: cores.texto },
   total: { fontSize: 15, color: cores.textoSuave, fontWeight: '600', marginTop: 2 },
 });

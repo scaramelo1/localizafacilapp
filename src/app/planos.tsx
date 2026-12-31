@@ -111,8 +111,8 @@ export default function TelaParaComercios() {
 const estilos = StyleSheet.create({
   intro: { fontSize: fonte.normal - 1, color: cores.texto, lineHeight: 25 },
   plano: { ...cartao, padding: 16 },
-  icone: { width: 64, height: 64, borderRadius: 16, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
-  nome: { fontSize: fonte.grande + 2, fontWeight: '900', color: cores.verde },
+  icone: { width: 64, height: 64, borderRadius: 10, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
+  nome: { fontSize: fonte.grande + 2, fontWeight: '700', color: cores.verde },
   sub: { fontSize: fonte.pequena - 1, color: cores.texto, marginTop: 2 },
   item: { flex: 1, fontSize: fonte.pequena, color: cores.texto, lineHeight: 22 },
   nota: { fontSize: 15, color: cores.textoSuave, textAlign: 'center' },

@@ -200,8 +200,8 @@ function Pilula({ texto, ativa, aoTocar }: { texto: string; ativa: boolean; aoTo
 const estilos = StyleSheet.create({
   ajuda: { fontSize: fonte.pequena, color: cores.textoSuave, lineHeight: 22, marginBottom: 12 },
   cartao: { ...cartao, padding: 14, marginBottom: 12 },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.texto, marginTop: 14, marginBottom: 10 },
-  rotulo: { fontSize: fonte.pequena, fontWeight: '900', color: cores.texto, marginTop: 12, marginBottom: 6 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.texto, marginTop: 14, marginBottom: 10 },
+  rotulo: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto, marginTop: 12, marginBottom: 6 },
   campo: {
     borderWidth: 1,
     borderColor: cores.borda,
@@ -212,9 +212,9 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
   },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pilula: { borderWidth: 1, borderColor: cores.borda, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: cores.cartao },
-  pilulaTexto: { fontSize: 15, fontWeight: '800', color: cores.texto },
-  titulo: { fontSize: fonte.normal, fontWeight: '900', color: cores.texto },
+  pilula: { borderWidth: 1, borderColor: cores.borda, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: cores.cartao },
+  pilulaTexto: { fontSize: 15, fontWeight: '700', color: cores.texto },
+  titulo: { fontSize: fonte.normal, fontWeight: '700', color: cores.texto },
   texto: { fontSize: fonte.pequena, color: cores.texto, lineHeight: 22 },
   sub: { fontSize: 14, color: cores.textoSuave, marginTop: 4 },
 });

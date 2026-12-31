@@ -26,6 +26,6 @@ export function CartaoDono() {
 
 const estilos = StyleSheet.create({
   caixa: { backgroundColor: cores.fundoSuave, borderRadius: RAIO, padding: 16, borderWidth: 1, borderColor: '#F3E3A0' },
-  titulo: { color: cores.verde, fontSize: fonte.media, fontWeight: '900' },
+  titulo: { color: cores.verde, fontSize: fonte.media, fontWeight: '700' },
   texto: { color: cores.texto, fontSize: fonte.pequena, marginTop: 4, lineHeight: 22 },
 });

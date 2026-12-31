@@ -144,8 +144,8 @@ export function Trancado({ id, tipo, titulo, texto, botao }: { id: number; tipo:
 }
 
 const estilos = StyleSheet.create({
-  caixa: { borderWidth: 2, borderStyle: 'dashed', borderColor: cores.borda, borderRadius: 16, padding: 14, gap: 8, marginTop: 12 },
-  titulo: { fontSize: fonte.normal, fontWeight: '900', color: cores.texto },
+  caixa: { borderWidth: 1, borderStyle: 'dashed', borderColor: cores.borda, borderRadius: 10, padding: 14, gap: 8, marginTop: 12 },
+  titulo: { fontSize: fonte.normal, fontWeight: '700', color: cores.texto },
   texto: { fontSize: fonte.pequena, color: cores.textoSuave },
   nota: { fontSize: fonte.pequena - 1, color: cores.textoSuave },
   botao: {
@@ -154,8 +154,8 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     minHeight: 48,
-    borderRadius: 24,
-    borderWidth: 2,
+    borderRadius: 10,
+    borderWidth: 1,
     borderColor: cores.verde,
     paddingHorizontal: 16,
     alignSelf: 'flex-start',
@@ -166,12 +166,12 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     minHeight: 48,
-    borderRadius: 24,
+    borderRadius: 10,
     backgroundColor: cores.amarelo,
     paddingHorizontal: 16,
   },
-  botaoTexto: { fontSize: fonte.pequena, fontWeight: '900', color: cores.verde },
+  botaoTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
   ok: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
-  pergunta: { backgroundColor: cores.fundoSuave, borderRadius: 14, padding: 12, gap: 8 },
-  perguntaTexto: { fontSize: fonte.pequena, fontWeight: '800', color: cores.texto },
+  pergunta: { backgroundColor: cores.fundoSuave, borderRadius: 10, padding: 12, gap: 8 },
+  perguntaTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto },
 });

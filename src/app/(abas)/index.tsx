@@ -8,7 +8,7 @@ import { Cabecalho } from '../../componentes/Cabecalho';
 import { CartaoDono } from '../../componentes/CartaoDono';
 import { PertoDeVoce } from '../../componentes/PertoDeVoce';
 import { Vitrine } from '../../componentes/Vitrine';
-import { Carregando, Falha, Foto, QuadroArea, Titulo, useCarregar } from '../../componentes/ui';
+import { Carregando, Falha, Foto, Pilula, QuadroArea, Titulo, useCarregar } from '../../componentes/ui';
 import { cartao, cores, ESPACO_BARRA, fonte } from '../../tema';
 
 interface Inicio {
@@ -31,6 +31,17 @@ const CURTO: Record<string, string> = {
   entidades: 'Igrejas',
 };
 
+const ATALHOS: [string, string][] = [
+  ['Farmácia', 'pill'],
+  ['Restaurante', 'silverware-fork-knife'],
+  ['Pizzaria', 'pizza'],
+  ['Mercado', 'cart-outline'],
+  ['Padaria', 'bread-slice-outline'],
+  ['Oficina', 'car-wrench'],
+  ['Barbearia', 'content-cut'],
+  ['Clínica', 'heart-pulse'],
+];
+
 export default function TelaInicio() {
   const router = useRouter();
   const { cidade } = useCidade();
@@ -43,7 +54,17 @@ export default function TelaInicio() {
       contentContainerStyle={{ paddingBottom: ESPACO_BARRA }}
       refreshControl={<RefreshControl refreshing={carregando && !!dados} onRefresh={recarregar} />}
     >
-      <Cabecalho titulo="Descubra o melhor da cidade" busca={{ texto: 'Buscar comércios ou serviços', aoTocar: () => router.push('/busca') }} />
+      <Cabecalho
+        titulo="Tudo da sua cidade, num toque."
+        fotoCidade={cidade.foto}
+        busca={{ texto: 'Ex.: pizza, farmácia, mecânico', aoTocar: () => router.push('/busca') }}
+      />
+      {/* 31/12: buscas rapidas, as mesmas do site */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, gap: 8 }}>
+        {ATALHOS.map(([nome, icone]) => (
+          <Pilula key={nome} texto={nome} icone={icone} ativo={false} onPress={() => router.push({ pathname: '/busca', params: { q: nome } })} />
+        ))}
+      </ScrollView>
 
       <View style={{ paddingHorizontal: 16 }}>
         {carregando && !dados ? (
@@ -167,13 +188,13 @@ export default function TelaInicio() {
 
 const estilos = StyleSheet.create({
   mini: { ...cartao, width: 140, overflow: 'hidden', paddingBottom: 2 },
-  miniNome: { fontSize: fonte.pequena, fontWeight: '900', color: cores.texto, lineHeight: 20 },
+  miniNome: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto, lineHeight: 20 },
   miniTipo: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
-  oferta: { ...cartao, width: 220, padding: 12, gap: 4, borderWidth: 2, borderColor: cores.amarelo, backgroundColor: cores.fundoSuave },
+  oferta: { ...cartao, width: 220, padding: 12, gap: 4, borderWidth: 1, borderColor: cores.amarelo, backgroundColor: cores.fundoSuave },
   ofertaFoto: { width: '100%', aspectRatio: 1, borderRadius: 12, marginBottom: 6 },
   ofertaSemFoto: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  ofertaTitulo: { fontSize: fonte.pequena, fontWeight: '900', color: cores.texto, lineHeight: 21 },
-  ofertaPreco: { fontSize: fonte.media, fontWeight: '900', color: cores.verde },
+  ofertaTitulo: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto, lineHeight: 21 },
+  ofertaPreco: { fontSize: fonte.media, fontWeight: '700', color: cores.verde },
   ofertaDe: { fontSize: 14, fontWeight: '700', color: cores.textoSuave, textDecorationLine: 'line-through' },
   rodape: { textAlign: 'center', color: cores.textoSuave, fontSize: 14, marginTop: 20 },
 });

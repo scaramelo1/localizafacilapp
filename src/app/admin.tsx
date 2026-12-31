@@ -331,23 +331,23 @@ function Valor({ campo, texto }: { campo: string; texto: string | null }) {
 
 const estilos = StyleSheet.create({
   linkNome: { textDecorationLine: 'underline', color: cores.verde },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.texto, marginTop: 14, marginBottom: 10 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.texto, marginTop: 14, marginBottom: 10 },
   vazio: { fontSize: fonte.pequena, color: cores.textoSuave, marginBottom: 8 },
   cartao: { ...cartao, padding: 14, marginBottom: 12 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  titulo: { fontSize: fonte.normal, fontWeight: '900', color: cores.texto },
+  titulo: { fontSize: fonte.normal, fontWeight: '700', color: cores.texto },
   texto: { fontSize: fonte.pequena, color: cores.texto, lineHeight: 22 },
   sub: { fontSize: 14, color: cores.textoSuave, marginTop: 2 },
-  total: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde },
+  total: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde },
   alerta: { flexDirection: 'row', gap: 10, backgroundColor: '#FDECEC', borderRadius: 12, padding: 12, marginTop: 10 },
   alertaTexto: { fontSize: 15, color: cores.erro, lineHeight: 21, fontWeight: '700' },
   link: { textDecorationLine: 'underline', marginTop: 6 },
   campo: { marginTop: 12 },
-  rotulo: { fontSize: fonte.pequena, fontWeight: '900', color: cores.texto, marginBottom: 6 },
+  rotulo: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto, marginBottom: 6 },
   valor: { borderRadius: 12, padding: 10, marginBottom: 6 },
   antes: { backgroundColor: '#FDF0EF' },
   depois: { backgroundColor: cores.verdeClaro },
-  legenda: { fontSize: 13, fontWeight: '800', color: cores.textoSuave, marginBottom: 2 },
+  legenda: { fontSize: 13, fontWeight: '700', color: cores.textoSuave, marginBottom: 2 },
   foto: { width: 180, height: 120, borderRadius: 10 },
   miniatura: { width: 96, height: 72, borderRadius: 8 },
   motivo: {
@@ -380,7 +380,7 @@ function AbrirFicha() {
         placeholder="Nº da ficha (ex.: 103616)"
         keyboardType="number-pad"
         returnKeyType="go"
-        style={{ flex: 1, borderWidth: 2, borderColor: cores.borda, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, fontSize: fonte.normal, backgroundColor: '#fff', color: cores.texto }}
+        style={{ flex: 1, borderWidth: 1, borderColor: cores.borda, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: fonte.normal, backgroundColor: '#fff', color: cores.texto }}
         placeholderTextColor={cores.textoSuave}
       />
       <Botao titulo="Abrir ficha" icone="open-in-app" tipo="contorno" onPress={abrir} />

@@ -26,7 +26,7 @@ interface Lista {
   estados: Estado[];
   cidades: Cidade[];
 }
-type RespostaCidades = { estados: Estado[]; cidades: (Cidade & { total?: number; lat?: number | null; lng?: number | null })[] };
+type RespostaCidades = { estados: Estado[]; cidades: (Omit<Cidade, 'lat' | 'lng' | 'foto'> & { total?: number; lat?: number | null; lng?: number | null; foto?: string | null })[] };
 
 /** Confere o que veio do servidor (ou do celular) antes de usar; lista vazia ou estranha = null. */
 function validar(r: RespostaCidades | null | undefined): Lista | null {
@@ -40,6 +40,7 @@ function validar(r: RespostaCidades | null | undefined): Lista | null {
       estado: c.estado,
       lat: typeof c.lat === 'number' ? c.lat : undefined,
       lng: typeof c.lng === 'number' ? c.lng : undefined,
+      foto: typeof c.foto === 'string' && c.foto.startsWith('https://') ? c.foto : undefined,
     }));
   const estados = r.estados.filter((e) => e && typeof e.uf === 'string' && typeof e.nome === 'string');
   return cidades.length > 0 && estados.length > 0 ? { estados, cidades } : null;

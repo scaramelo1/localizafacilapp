@@ -242,7 +242,7 @@ export function CartaoProfissional({ p, distancia, origem }: { p: ProfissionalRe
         {/* 22/11 (passo 45): item do catalogo que a busca achou */}
         {p.catalogoAchou ? (
           <Text style={estilos.cartaoAchou} numberOfLines={1}>
-            Tem: <Text style={{ fontWeight: '800' }}>{p.catalogoAchou}</Text>
+            Tem: <Text style={{ fontWeight: '700' }}>{p.catalogoAchou}</Text>
           </Text>
         ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 }}>
@@ -389,25 +389,25 @@ export function QuadroArea({ nome, icone, cor, largura, altura, onPress }: { nom
 
 export const estilos = StyleSheet.create({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  bolha: { width: 84, height: 84, borderRadius: 28, backgroundColor: cores.fundoSuave, alignItems: 'center', justifyContent: 'center' },
+  bolha: { width: 84, height: 84, borderRadius: 16, backgroundColor: cores.fundoSuave, alignItems: 'center', justifyContent: 'center' },
   texto: { fontSize: fonte.normal, color: cores.texto, lineHeight: 26 },
   tituloLinha: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24, marginBottom: 12 },
-  titulo: { flex: 1, fontSize: fonte.grande, fontWeight: '900', color: cores.texto },
+  titulo: { flex: 1, fontSize: fonte.grande, fontWeight: '700', color: cores.texto },
   tituloAcao: { flexDirection: 'row', alignItems: 'center', minHeight: 40 },
-  tituloAcaoTexto: { fontSize: fonte.pequena, fontWeight: '800', color: cores.destaque },
+  tituloAcaoTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.destaque },
   botao: {
     minHeight: TOQUE,
-    borderRadius: 28,
-    borderWidth: 2,
+    borderRadius: 10,
+    borderWidth: 1,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
   },
-  botaoTexto: { fontSize: fonte.media, fontWeight: '800' },
+  botaoTexto: { fontSize: fonte.media, fontWeight: '700' },
   cartao: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 92, marginBottom: 12, overflow: 'hidden' },
-  cartaoNome: { fontSize: fonte.normal + 1, fontWeight: '900', color: cores.texto },
+  cartaoNome: { fontSize: fonte.normal + 1, fontWeight: '700', color: cores.texto },
   cartaoSub: { fontSize: fonte.pequena, color: cores.textoSuave },
   cartaoAchou: { fontSize: fonte.pequena, color: cores.verde },
   enfeite: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.14)' },
@@ -417,12 +417,12 @@ export const estilos = StyleSheet.create({
     gap: 6,
     minHeight: 46,
     paddingHorizontal: 18,
-    borderRadius: 23,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: cores.borda,
     backgroundColor: cores.cartao,
   },
-  pilulaTexto: { fontSize: fonte.pequena, fontWeight: '800', color: cores.texto },
+  pilulaTexto: { fontSize: fonte.pequena, fontWeight: '700', color: cores.texto },
   menu: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 10 },
   menuTexto: { fontSize: fonte.normal, fontWeight: '700' },
   campoCaixa: {
@@ -432,25 +432,25 @@ export const estilos = StyleSheet.create({
     minHeight: TOQUE,
     borderWidth: 1.5,
     borderColor: cores.borda,
-    borderRadius: 14,
+    borderRadius: 10,
     paddingHorizontal: 14,
     backgroundColor: cores.cartao,
   },
   campoTexto: { flex: 1, fontSize: fonte.normal, color: cores.texto, minHeight: 52 },
   quadroRotulo: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: 'rgba(0,0,0,0.28)', borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
-  quadroTexto: { color: '#fff', fontSize: 15, fontWeight: '800' },
-  distancia: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: cores.verdeClaro, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  distanciaTexto: { fontSize: 14, fontWeight: '800', color: cores.verde },
+  quadroTexto: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  distancia: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: cores.verdeClaro, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  distanciaTexto: { fontSize: 14, fontWeight: '700', color: cores.verde },
   bolinha: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.whatsapp },
-  contatoTexto: { fontSize: 15, fontWeight: '800', color: cores.whatsapp },
-  selo: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: cores.verdeClaro, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  seloTexto: { fontSize: 14, fontWeight: '800', color: cores.verde },
+  contatoTexto: { fontSize: 15, fontWeight: '700', color: cores.whatsapp },
+  selo: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: cores.verdeClaro, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  seloTexto: { fontSize: 14, fontWeight: '700', color: cores.verde },
   etiqueta: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     backgroundColor: cores.fundoSuave,
-    borderRadius: 10,
+    borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
@@ -459,13 +459,13 @@ export const estilos = StyleSheet.create({
     minHeight: TOQUE,
     borderWidth: 1.5,
     borderColor: cores.borda,
-    borderRadius: 14,
+    borderRadius: 10,
     paddingHorizontal: 16,
     fontSize: fonte.media,
     color: cores.texto,
     backgroundColor: cores.cartao,
   },
-  rotulo: { fontSize: fonte.normal, fontWeight: '800', color: cores.texto, marginBottom: 6, marginTop: 16 },
+  rotulo: { fontSize: fonte.normal, fontWeight: '700', color: cores.texto, marginBottom: 6, marginTop: 16 },
 });
 
 /** 19/11: aviso do filtro "Aberto agora" (so entra quem informou o horario no painel do site). */

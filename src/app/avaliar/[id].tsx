@@ -118,11 +118,11 @@ function Formulario({ p }: { p: Profissional }) {
 
 const estilos = StyleSheet.create({
   comercio: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' },
-  nome: { fontSize: fonte.normal + 1, fontWeight: '900', color: cores.texto },
+  nome: { fontSize: fonte.normal + 1, fontWeight: '700', color: cores.texto },
   sub: { fontSize: fonte.pequena - 1, color: cores.textoSuave, lineHeight: 21 },
-  pergunta: { fontSize: fonte.grande + 2, fontWeight: '900', color: cores.verde, marginTop: 26 },
+  pergunta: { fontSize: fonte.grande + 2, fontWeight: '700', color: cores.verde, marginTop: 26 },
   estrelas: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, paddingHorizontal: 6 },
-  nota: { textAlign: 'center', fontSize: fonte.pequena, fontWeight: '800', color: cores.textoSuave, marginTop: 4 },
+  nota: { textAlign: 'center', fontSize: fonte.pequena, fontWeight: '700', color: cores.textoSuave, marginTop: 4 },
   rotulo: { fontSize: fonte.normal, color: cores.texto, fontWeight: '700', marginTop: 22, marginBottom: 8 },
-  dica: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EEF1EC', borderRadius: 14, padding: 14, marginTop: 18 },
+  dica: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EEF1EC', borderRadius: 10, padding: 14, marginTop: 18 },
 });

@@ -17,9 +17,9 @@ export function Folhinha({ semana, dia, mes, grande }: { semana: string; dia: st
 }
 
 const estilos = StyleSheet.create({
-  caixa: { width: 72, borderRadius: 14, borderWidth: 2, borderColor: cores.verde, backgroundColor: cores.cartao, overflow: 'hidden', alignItems: 'center' },
-  semana: { alignSelf: 'stretch', textAlign: 'center', backgroundColor: cores.verde, color: '#fff', fontSize: 13, fontWeight: '900', paddingVertical: 3 },
-  dia: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: cores.verde, paddingHorizontal: 4, marginTop: 2 },
+  caixa: { width: 72, borderRadius: 10, borderWidth: 1, borderColor: cores.verde, backgroundColor: cores.cartao, overflow: 'hidden', alignItems: 'center' },
+  semana: { alignSelf: 'stretch', textAlign: 'center', backgroundColor: cores.verde, color: '#fff', fontSize: 13, fontWeight: '700', paddingVertical: 3 },
+  dia: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: cores.verde, paddingHorizontal: 4, marginTop: 2 },
   diaVarios: { fontSize: 18, lineHeight: 30 },
-  mes: { fontSize: 13, fontWeight: '900', color: cores.textoSuave, paddingBottom: 5 },
+  mes: { fontSize: 13, fontWeight: '700', color: cores.textoSuave, paddingBottom: 5 },
 });

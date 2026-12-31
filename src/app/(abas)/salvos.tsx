@@ -114,10 +114,10 @@ function CoracaoGrande() {
 
 const estilos = StyleSheet.create({
   convite: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 },
-  conviteTexto: { fontSize: 26, fontWeight: '900', color: cores.verde, textAlign: 'center', lineHeight: 32 },
+  conviteTexto: { fontSize: 26, fontWeight: '700', color: cores.verde, textAlign: 'center', lineHeight: 32 },
   risco: { position: 'absolute', width: 6, height: 22, borderRadius: 3, backgroundColor: cores.amarelo },
   cartao: { ...cartao, flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 12, overflow: 'hidden' },
-  nome: { fontSize: fonte.normal + 1, fontWeight: '900', color: cores.texto },
+  nome: { fontSize: fonte.normal + 1, fontWeight: '700', color: cores.texto },
   tipo: { fontSize: fonte.pequena - 1, color: cores.textoSuave, marginTop: 2 },
   coracao: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', marginRight: 6 },
 });

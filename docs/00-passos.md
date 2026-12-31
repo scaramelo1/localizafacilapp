@@ -848,7 +848,7 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     cópia antes em /root/acha-facil-htaccess.antes-privacidade-20261227) manda só privacidade.php, pelo endereço da FSA,
     com 302 para https://localizafacilapp.com.br/privacidade.php (achafacilapp.com.br não redireciona: Plano D). Se o
     servidor/dominio/ativar.sh do Acha Fácil rodar de novo, refazer essa regra.
-    ⬜ usuário: Play Console > Conteúdo do app > Política de Privacidade = https://localizafacilapp.com.br/privacidade.php
+    ✅ usuário (27/12, informou que já fez; falta a resposta do Google): Play Console > Conteúdo do app > Política de Privacidade = https://localizafacilapp.com.br/privacidade.php
     (e, em Segurança dos dados, exclusão de conta = https://localizafacilapp.com.br/privacidade.php#excluir-conta);
     salvar e enviar em Visão geral da publicação.
 114. ✅ Evento 9: Brazil135 Ultramarathon 2027, largada em São João (Antiga Estação Ferroviária) 07/01/2027 8h, chegada
@@ -894,3 +894,53 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     (igual à inicial); grupos Acontecendo agora / Hoje / mês; cartão com cidade, entrada e "faltam". Sem filtro: cache e
     Google (sitemap-paginas); com filtro: noindex e montada na hora. Inicial: 6 eventos + "Ver todos os eventos (N) e filtrar";
     agenda de cada cidade: botão "Eventos de toda a região". site.css v78.
+119. ✅ Eventos de Espírito Santo do Pinhal até fevereiro (30/12, lista do usuário), direto no banco, admin 2: #18 Revei-On
+    (31/12), #19 Feira Noturna Gastronômica e #20 Encontro de Violeiros (07/01), #21 NA ESTAÇÃO (16/01, Diário Oficial
+    ed. 2236), #22 Bloco do Gorila (06-09/02, médio, blocodogorila.com.br), #23 Carnaval de Rua (06-09/02, grande, edital
+    009/2026, ed. 2297), #24 Rota Ciclística Areia Branca (14/02). Backup: backups/antes-eventos-pinhal-2026-12-30.sql.gz.
+    ⬜ completar em Admin > Eventos: local do Revei-On; horário/largada da Rota (nenhuma fonte achada, só a lista do
+    usuário); tema do NA ESTAÇÃO; programação final do Carnaval de Rua; próximas datas da feira (quintas, quinzenal).
+    PDF do pinhal.sp.gov.br só baixa com o cookie docok=1.
+120. ✅ "Não achou a sua cidade? Inclua a sua cidade" no topo da inicial (31/12, pedido do usuário), abaixo do botão do negócio.
+    Página nova publico/quero-cidade.php (estado + cidade do IBGE), que usa a mesma API do app (api/quero-cidade.php):
+    pedido em Admin > Quero minha Cidade! com origem Site e aviso no celular. Cidade já atendida: mostra o link dela.
+    "Peça a sua cidade" (busca de cidades sem resultado) também leva para lá, no lugar do e-mail. site.css v80.
+121. 🟡 Visual novo da inicial EM TESTE (31/12, o usuário não gosta do visual atual: botões demais, verde/amarelo em tudo,
+    emojis, letras grossas, falta de fotos). /inicio-nova.php (noindex, sem anúncios, não conta visita), assets/novo.css
+    (preso em body.novo, por cima do site.css), inc/visual-novo.php (ícones MDI).
+    2ª versão (31/12): sem foto por cidade (carregaria com mais cidades), paisagem do app no topo, menu verde, seções coloridas, botão preto da Play. A inicial de verdade (index.php) não mudou. O usuário vai pedindo ajustes; aprovado,
+    levar para index.php e depois cidade, listas, ficha e eventos.
+    3ª versão (31/12): refeita pela imagem que o usuário mandou (desenho da cidade em assets/cidade.jpg, recortado dela, com a
+    placa RESTAURANTE corrigida; miniaturas das cidades do Wikimedia com crédito no rodapé; ícones coloridos Fluent Emoji Flat
+    em assets/icones/; contagens de verdade; tela real do app; rodapé próprio). Sem App Store (app não está lá).
+    Ficha em teste (31/12, o usuário gostou da inicial de teste): /ficha-nova.php?id=N (noindex, sem anúncio, não conta visita;
+    toques em WhatsApp/ligar contam). É web_pagina_ficha() de verdade vestida por vestir_visual_novo() (inc/visual-novo.php:
+    CSS, menu, rodape_novo()). emoji_area() devolve ícone de traço quando $GLOBALS['visual_novo'] está ligado. Mudou o
+    novo.css: subir VISUAL_NOVO_CSS. Exemplos: 103614 (Destaque) e 64122 (grátis). ⬜ aprovação para trocar as páginas de verdade.
+122. ✅ Visual novo NO AR no site inteiro e na administração (31/12, usuário: "ficou perfeito, pode trocar o site completo").
+    site.css = estrutura; novo.css = visual, por cima (body.novo). Os dois saem de estilos_do_site() em inc/visual-novo.php:
+    mudou qualquer um, subir VISUAL_NOVO_CSS. Rodapé em rodape_novo(); emoji_area() agora devolve ícone de traço (icone()).
+    index.php refeita (a antiga e tudo o mais em /root/guia-novo-antes-visual-novo-20261231.tar.gz); inicio-nova.php e
+    ficha-nova.php só redirecionam. Títulos, endereços, dados do Google, anúncios e contagem de visitas iguais.
+    ⬜ o usuário vai pedir melhorias na administração (ainda tem emojis nas telas de dentro). Relatório de impressão, e-mails e
+    a imagem de compartilhar (og/story/capa de evento) seguem no visual antigo.
+123. ✅ Menu lateral na administração (31/12, pedido do usuário: "igual ao do QMO", tirar o que não usa, unir o parecido).
+    De 31 itens para 11, em grupos; o parecido virou abas no alto da página. Tudo em admin_menu() (inc/admin.php); telas
+    filhas em ADMIN_FILHAS (Voltar e caminho); fora do menu em ADMIN_OUTRAS (Configurações > Outras telas): confirmar,
+    chamar, seguir-instagram e localizabot. Contador amarelo = alguém esperando; cinza = fila dos robôs. Tela nova: pôr em
+    admin_menu(). Uso medido nos logs do Apache (até 40 dias). Antes: /root/servidor-antes-menu-lateral-20261231.
+124. ✅ Restos do estilo antigo (31/12, print do usuário em Dados): os <style> de dentro das telas do admin e do painel e o
+    site.css passaram às medidas novas (cantos, bordas finas, pesos até 700, Figtree); quadros do admin brancos; emojis
+    trocados por texto ou ícone (ficam só em mensagens de WhatsApp/Instagram/aviso no celular e no texto dos donos).
+    Revisar fichas: explicação fechada em "Como funciona" e, em Dados, rótulo à esquerda e campo à direita.
+    Antes: /root/servidor-antes-css-admin-20261231.
+125. ✅ Foto no topo da página da cidade (31/12, fotos e pedido do usuário), com o efeito da inicial: São João (pôr do sol) e
+    Mococa (Matriz de São Sebastião à noite). Outra cidade: pôr publico/assets/topo/<slug>.jpg e uma linha em FOTOS_TOPO
+    (inc/visual-novo.php), subir VISUAL_NOVO_CSS e limpar o cache. Torre na beirada esquerda = regra própria no novo.css.
+    A miniatura de São João na inicial também passou a ser a foto nova. ⬜ autor das duas fotos (crédito), se o usuário souber.
+126. 🟡 App 1.22.0 com o visual novo do site (31/12, pedido do usuário). src/tema.ts (cores, RAIO 12, RAIO_BOTAO), letras até
+    700, cantos menores; Cabecalho.tsx: desenho da cidade (assets/ilustracoes/topo.jpg), logo + "Fácil" amarelo, busca branca
+    com lupa amarela; inicial com 8 atalhos e foto da cidade (cidades.php manda 'foto': assets/topo/app-<slug>.jpg, 1000x800,
+    já misturada no verde, assunto à direita; cidade nova com foto não precisa de versão nova). Só sintaxe conferida na VPS
+    (sem node_modules): tipos com .\scripts\tudo.ps1 -Tipo apk -ComTestes. ⬜ usuário: push, testar o APK, subir o .aab na Play
+    e salvar "1.22.0" em Admin > Configurações > Aplicativo depois de liberada.

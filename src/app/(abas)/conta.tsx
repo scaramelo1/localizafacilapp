@@ -146,11 +146,11 @@ export default function TelaPerfil() {
 const estilos = StyleSheet.create({
   eu: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 18 },
   avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: cores.verde, alignItems: 'center', justifyContent: 'center' },
-  euNome: { fontSize: fonte.grande + 2, fontWeight: '900', color: cores.texto },
+  euNome: { fontSize: fonte.grande + 2, fontWeight: '700', color: cores.texto },
   euEmail: { fontSize: fonte.pequena - 1, color: cores.textoSuave, marginTop: 2 },
   convite: { ...cartao, padding: 16, marginBottom: 12 },
   avatarClaro: { width: 64, height: 64, borderRadius: 32, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
   conviteTexto: { fontSize: fonte.pequena, color: cores.texto, lineHeight: 22 },
-  trocar: { flexDirection: 'row', alignItems: 'center', backgroundColor: cores.fundoSuave, borderRadius: 14, paddingLeft: 12, paddingRight: 6, minHeight: 34 },
-  trocarTexto: { fontSize: 15, fontWeight: '900', color: cores.verde },
+  trocar: { flexDirection: 'row', alignItems: 'center', backgroundColor: cores.fundoSuave, borderRadius: 10, paddingLeft: 12, paddingRight: 6, minHeight: 34 },
+  trocarTexto: { fontSize: 15, fontWeight: '700', color: cores.verde },
 });

@@ -11,7 +11,7 @@ const LOGO = 104;
 
 /**
  * Topo da página do comércio, como uma capa de rede social: as fotos do comércio passam para o lado
- * (carrossel com bolinhas e contador) e o logo fica num círculo por cima da borda de baixo.
+ * (carrossel com bolinhas e contador) e o logo fica num círculo por cima da borda de baixo (quadrado de cantos redondos desde 31/12).
  * Sem fotos, a capa é só a cor da área; sem logo, o círculo mostra o ícone da área.
  * Tocar numa foto abre as fotos em tela cheia.
  */
@@ -115,7 +115,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
-  contadorTexto: { color: '#fff', fontSize: 14, fontWeight: '800' },
+  contadorTexto: { color: '#fff', fontSize: 14, fontWeight: '700' },
   bolinhas: { position: 'absolute', bottom: 10, right: 12, flexDirection: 'row', gap: 6 },
   bolinha: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.6)' },
   bolinhaAtual: { backgroundColor: '#fff', width: 20 },
@@ -125,7 +125,7 @@ const estilos = StyleSheet.create({
     bottom: -LOGO / 2,
     width: LOGO,
     height: LOGO,
-    borderRadius: LOGO / 2,
+    borderRadius: 16,
     borderWidth: 4,
     borderColor: '#fff',
     backgroundColor: '#fff',
@@ -139,7 +139,7 @@ const estilos = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
   },
   semLogo: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  cheiaContador: { position: 'absolute', bottom: 40, alignSelf: 'center', color: '#fff', fontSize: 16, fontWeight: '800' },
+  cheiaContador: { position: 'absolute', bottom: 40, alignSelf: 'center', color: '#fff', fontSize: 16, fontWeight: '700' },
   fechar: {
     position: 'absolute',
     top: 44,

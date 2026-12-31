@@ -102,7 +102,7 @@ export function ChatIA({ site, nome, aberto, aoFechar }: { site: string; nome: s
             <Text style={estilos.bolha}>Olá! Como posso ajudar? Pode perguntar sobre serviços, horários, preços e como agendar.</Text>
             {msgs.map((m) => (
               <Text key={m.id} style={[estilos.bolha, m.de === 'eu' && estilos.minha]}>
-                {m.de === 'equipe' ? <Text style={{ fontWeight: '800' }}>Equipe: </Text> : null}
+                {m.de === 'equipe' ? <Text style={{ fontWeight: '700' }}>Equipe: </Text> : null}
                 {m.texto}
               </Text>
             ))}
@@ -146,7 +146,7 @@ const estilos = StyleSheet.create({
   fundo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   janela: { backgroundColor: cores.fundo, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '88%', overflow: 'hidden' },
   topo: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: cores.verde, paddingHorizontal: 18, paddingVertical: 16 },
-  titulo: { color: '#fff', fontSize: fonte.media, fontWeight: '800' },
+  titulo: { color: '#fff', fontSize: fonte.media, fontWeight: '700' },
   subtitulo: { color: '#fff', opacity: 0.85, fontSize: fonte.pequena - 2 },
   corpo: { padding: 16, gap: 10 },
   bolha: {
@@ -154,7 +154,7 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
     borderWidth: 1,
     borderColor: cores.borda,
-    borderRadius: 16,
+    borderRadius: 10,
     borderTopLeftRadius: 4,
     padding: 12,
     maxWidth: '88%',
@@ -168,9 +168,9 @@ const estilos = StyleSheet.create({
     flex: 1,
     maxHeight: 120,
     backgroundColor: cores.fundo,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: cores.borda,
-    borderRadius: 22,
+    borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: fonte.pequena,

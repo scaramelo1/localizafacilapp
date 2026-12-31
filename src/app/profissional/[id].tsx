@@ -310,14 +310,14 @@ export default function TelaProfissional() {
         {p.comentarios.map((c) => (
           <View key={c.id} style={estilos.comentario}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Text style={[ui.texto, { fontWeight: '800' }]}>{c.autor}</Text>
+              <Text style={[ui.texto, { fontWeight: '700' }]}>{c.autor}</Text>
               <Text style={estilos.sub}>{c.data}</Text>
             </View>
             <Estrelas nota={c.estrelas} tamanho={18} />
             {c.comentario ? <Text style={ui.texto}>{c.comentario}</Text> : null}
             {c.resposta ? (
               <View style={estilos.resposta}>
-                <Text style={[estilos.sub, { fontWeight: '800' }]}>Resposta do comércio</Text>
+                <Text style={[estilos.sub, { fontWeight: '700' }]}>Resposta do comércio</Text>
                 <Text style={ui.texto}>{c.resposta}</Text>
               </View>
             ) : null}
@@ -454,43 +454,43 @@ function BotaoSalvar({ p, aoMudar }: { p: Profissional; aoMudar: (f: boolean) =>
 
 const estilos = StyleSheet.create({
   // 22/11 (passo 45): abas Informacoes | Catalogo
-  abas: { flexDirection: 'row', gap: 6, backgroundColor: cores.fundoSuave, borderRadius: 999, padding: 5, marginTop: 16 },
-  aba: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 999, paddingVertical: 11, minHeight: 48 },
+  abas: { flexDirection: 'row', gap: 6, backgroundColor: cores.fundoSuave, borderRadius: 8, padding: 5, marginTop: 16 },
+  aba: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 8, paddingVertical: 11, minHeight: 48 },
   abaAtiva: { backgroundColor: cores.verde },
-  abaTexto: { fontWeight: '900', fontSize: fonte.normal, color: cores.textoSuave },
+  abaTexto: { fontWeight: '700', fontSize: fonte.normal, color: cores.textoSuave },
   cabeca: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 10 },
-  nome: { fontSize: 28, fontWeight: '900', color: cores.texto, lineHeight: 33 },
+  nome: { fontSize: 28, fontWeight: '700', color: cores.texto, lineHeight: 33 },
   tipo: { fontSize: fonte.normal, color: cores.textoSuave },
   sub: { fontSize: fonte.pequena - 1, color: cores.textoSuave },
-  salvar: { width: 56, height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao, alignItems: 'center', justifyContent: 'center' },
+  salvar: { width: 56, height: 56, borderRadius: 10, borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao, alignItems: 'center', justifyContent: 'center' },
   editar: { backgroundColor: cores.amarelo, borderColor: cores.amarelo },
   acoes: { flexDirection: 'row', gap: 10, marginTop: 16 },
-  oferta: { backgroundColor: cores.fundoSuave, borderWidth: 2, borderColor: cores.amarelo, borderRadius: RAIO, padding: 14, marginTop: 16, gap: 6 },
-  ofertaSelo: { fontSize: fonte.pequena - 1, fontWeight: '900', color: cores.verde },
-  ofertaFoto: { width: '100%', maxWidth: 360, aspectRatio: 1, alignSelf: 'center', borderRadius: 14 }, // 19/11: foto da oferta sempre quadrada (800 x 800)
-  ofertaTitulo: { fontSize: fonte.media, fontWeight: '900', color: cores.texto },
+  oferta: { backgroundColor: cores.fundoSuave, borderWidth: 1, borderColor: cores.amarelo, borderRadius: RAIO, padding: 14, marginTop: 16, gap: 6 },
+  ofertaSelo: { fontSize: fonte.pequena - 1, fontWeight: '700', color: cores.verde },
+  ofertaFoto: { width: '100%', maxWidth: 360, aspectRatio: 1, alignSelf: 'center', borderRadius: 10 }, // 19/11: foto da oferta sempre quadrada (800 x 800)
+  ofertaTitulo: { fontSize: fonte.media, fontWeight: '700', color: cores.texto },
   ofertaDe: { fontSize: fonte.normal - 1, color: cores.textoSuave, textDecorationLine: 'line-through' },
-  ofertaPor: { fontSize: fonte.grande, fontWeight: '900', color: cores.verde },
-  whats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 56, borderRadius: 28, backgroundColor: cores.whatsapp, marginTop: 12 },
-  whatsTexto: { color: '#fff', fontSize: fonte.media, fontWeight: '800' },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: cores.verdeClaro, borderRadius: 14, paddingHorizontal: 14, minHeight: 56, marginTop: 12 },
-  secao: { fontSize: fonte.grande, fontWeight: '900', color: cores.texto, marginTop: 22, marginBottom: 10 },
+  ofertaPor: { fontSize: fonte.grande, fontWeight: '700', color: cores.verde },
+  whats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 56, borderRadius: 10, backgroundColor: cores.whatsapp, marginTop: 12 },
+  whatsTexto: { color: '#fff', fontSize: fonte.media, fontWeight: '700' },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: cores.verdeClaro, borderRadius: 10, paddingHorizontal: 14, minHeight: 56, marginTop: 12 },
+  secao: { fontSize: fonte.grande, fontWeight: '700', color: cores.texto, marginTop: 22, marginBottom: 10 },
   sobreDe: { fontSize: fonte.pequena, color: cores.textoSuave, marginTop: 6 },
   vizinho: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8, borderBottomWidth: 1, borderColor: cores.borda },
   vizinhoIcone: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   vizinhoTipo: { fontSize: fonte.pequena, color: cores.textoSuave },
-  vizinhoOnde: { fontSize: fonte.pequena, fontWeight: '800', color: cores.verde },
+  vizinhoOnde: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verde },
   servico: { backgroundColor: cores.fundoSuave, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 },
   caixa: { ...cartao, paddingHorizontal: 14, marginTop: 14 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 8, borderBottomWidth: 1, borderColor: cores.borda },
-  linhaTexto: { fontSize: fonte.normal - 1, fontWeight: '800', color: cores.texto },
+  linhaTexto: { fontSize: fonte.normal - 1, fontWeight: '700', color: cores.texto },
   dono: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: cores.amarelo, borderRadius: RAIO, padding: 16, marginTop: 16 },
-  donoTitulo: { fontSize: fonte.media, fontWeight: '900', color: cores.verde },
+  donoTitulo: { fontSize: fonte.media, fontWeight: '700', color: cores.verde },
   donoTexto: { fontSize: fonte.pequena - 1, color: cores.verde },
   avalTopo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 8 },
-  convite: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: cores.fundoSuave, borderRadius: 18, padding: 14, marginTop: 18 },
-  avaliar: { backgroundColor: cores.amarelo, borderRadius: 22, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
-  avaliarTexto: { color: cores.verde, fontSize: fonte.pequena, fontWeight: '900' },
+  convite: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: cores.fundoSuave, borderRadius: 10, padding: 14, marginTop: 18 },
+  avaliar: { backgroundColor: cores.amarelo, borderRadius: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
+  avaliarTexto: { color: cores.verde, fontSize: fonte.pequena, fontWeight: '700' },
   fonte: { fontSize: 14, color: cores.textoSuave, textAlign: 'center', marginTop: 28 },
   comentario: { ...cartao, padding: 14, gap: 6, marginTop: 10 },
   resposta: { backgroundColor: cores.fundoSuave, borderRadius: 12, padding: 10, marginTop: 4 },

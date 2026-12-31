@@ -27,13 +27,13 @@ export async function criarCanais() {
     name: 'Novidades',
     description: 'Novidades do Localiza Fácil na sua cidade',
     importance: Notifications.AndroidImportance.HIGH,
-    lightColor: '#F7C600',
+    lightColor: '#F9C62B',
   });
   await Notifications.setNotificationChannelAsync('admin', {
     name: 'Administração',
     description: 'Pagamentos, cidades pedidas e alterações para aprovar',
     importance: Notifications.AndroidImportance.HIGH,
-    lightColor: '#F7C600',
+    lightColor: '#F9C62B',
   });
   /* eslint-enable import/namespace */
   canaisProntos = true;
