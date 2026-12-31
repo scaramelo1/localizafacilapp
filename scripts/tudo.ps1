@@ -255,7 +255,7 @@ Write-Host "Versao $versao, numero $VersionCode, tipo $Tipo"
 if ($Tipo -eq 'play') {
   try { $al = Invoke-WebRequest 'https://localizafacilapp.com.br/.well-known/assetlinks.json' -UseBasicParsing -TimeoutSec 15 } catch { $al = $null }
   if (-not $al -or $al.Content -notmatch $PACOTE) {
-    Write-Host 'ATENCAO: o site ainda nao tem o assetlinks.json (passo 109). Gere o .aab, mas so publique na Play depois que ele estiver no ar.' -ForegroundColor Yellow
+    Write-Host 'LEMBRETE: o site ainda nao tem o assetlinks.json (passo 109). O .aab vai ser gerado agora (espere o PRONTO), mas so publique na Play depois que ele estiver no ar.' -ForegroundColor Yellow
   }
 }
 
@@ -264,6 +264,12 @@ if ($ramGB -ge 12)    { $xmx = 4096; $kotlin = 2048; $workers = 2; $nodeMem = 40
 elseif ($ramGB -ge 8) { $xmx = 3072; $kotlin = 1536; $workers = 2; $nodeMem = 3072 }
 else                  { $xmx = 2048; $kotlin = 1024; $workers = 1; $nodeMem = 2048 }
 Write-Host "Memoria do PC: $ramGB GB (Gradle $xmx MB, Node $nodeMem MB)"
+# 31/12: compiladores C++ (clang) ao mesmo tempo. O ninja abre um por nucleo do processador, sem olhar a memoria, e o
+# clang cai no meio ("frontend command failed due to signal"). O --max-workers do Gradle nao vale para ele.
+if ($ramGB -ge 28) { $clang = 4 } elseif ($ramGB -ge 12) { $clang = 2 } else { $clang = 1 }
+$ramLivre = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
+Write-Host "Memoria livre agora: $ramLivre GB; compiladores C++ ao mesmo tempo: $clang"
+if ($ramLivre -lt 4) { Write-Host 'ATENCAO: pouca memoria livre. Feche o navegador, o emulador e o Android Studio.' -ForegroundColor Yellow }
 $livre = [math]::Round((Get-PSDrive ($raiz.Substring(0, 1))).Free / 1GB)
 Write-Host "Espaco livre no disco: $livre GB"
 if ($livre -lt 15) { Write-Host 'ATENCAO: pouco espaco. O build precisa de uns 15 GB livres.' -ForegroundColor Yellow }
@@ -304,21 +310,49 @@ org.gradle.caching=false
 org.gradle.java.installations.auto-download=false
 "@
 
-Titulo 'Gerando o app (pode levar 20 a 40 minutos na primeira vez; feche o navegador para sobrar memoria)'
+# limite dos compiladores C++: vai no comeco do build.gradle da raiz, antes de os modulos serem configurados
+$limite = @'
+// scripts/tudo.ps1: limita os compiladores C++ ao mesmo tempo (falta de memoria)
+subprojects { p ->
+  ['com.android.application', 'com.android.library'].each { id ->
+    p.plugins.withId(id) {
+      try {
+        p.extensions.getByName('android').defaultConfig.externalNativeBuild.cmake.arguments(
+          '-DCMAKE_JOB_POOLS=leve=NUMERO', '-DCMAKE_JOB_POOL_COMPILE=leve', '-DCMAKE_JOB_POOL_LINK=leve')
+      } catch (Throwable e) { println "Aviso: sem limite de compiladores em ${p.name}: ${e.message}" }
+    }
+  }
+}
+
+'@
+$bg = Join-Path $raiz 'android\build.gradle'
+[System.IO.File]::WriteAllText($bg, $limite.Replace('NUMERO', "$clang") + [System.IO.File]::ReadAllText($bg))
+
+Titulo 'Gerando o app (pode levar 30 a 60 minutos; feche o navegador para sobrar memoria)'
 New-Item -ItemType Directory -Force -Path 'saida' | Out-Null
 $log = Join-Path $raiz 'saida\build-log.txt'
 $tarefa = if ($Tipo -eq 'play') { 'bundleRelease' } else { 'assembleRelease' }
 $env:NODE_OPTIONS = "--max-old-space-size=$nodeMem"
 Push-Location android
 $jh = $env:JAVA_HOME
-cmd /c "gradlew.bat $tarefa --no-daemon --console=plain --max-workers=$workers `"-Porg.gradle.java.installations.paths=$jh`" 2>&1" | Tee-Object -FilePath $log
-$ok = $LASTEXITCODE -eq 0
+$ok = $false
+for ($vez = 1; $vez -le 3 -and -not $ok; $vez++) {
+  cmd /c "gradlew.bat $tarefa --no-daemon --console=plain --max-workers=$workers `"-Porg.gradle.java.installations.paths=$jh`" 2>&1" | Tee-Object -FilePath $log
+  $ok = $LASTEXITCODE -eq 0
+  if ($ok) { break }
+  # compilador que caiu (memoria): tentar de novo continua de onde parou. Erro de codigo nao melhora repetindo.
+  $caiu = Select-String -Path $log -Pattern 'failed due to signal|out of memory|bad_alloc|0xC0000005|0xC0000409|insufficient memory' -Quiet
+  if (-not $caiu -or $vez -eq 3) { break }
+  Write-Host ''
+  Write-Host "O compilador caiu (quase sempre falta de memoria). Tentando de novo de onde parou ($($vez + 1) de 3)..." -ForegroundColor Yellow
+  Start-Sleep -Seconds 10
+}
 Pop-Location
 Remove-Item Env:\NODE_OPTIONS
 if (-not $ok) {
   Write-Host ''
   Write-Host '----- primeiros erros do registro (mande estas linhas) -----' -ForegroundColor Yellow
-  Select-String -Path $log -Pattern 'error:|FAILED|What went wrong|^e: |OutOfMemory|Java heap|No space|too long|denied|0xC0000409|toolchain' | Select-Object -First 25 | ForEach-Object { $_.Line }
+  Select-String -Path $log -Pattern 'error:|FAILED|What went wrong|^e: |OutOfMemory|Java heap|failed due to signal|No space|too long|denied|0xC0000409|toolchain' | Select-Object -First 25 | ForEach-Object { $_.Line }
   Parar "O Gradle falhou. Registro completo em $log"
 }
 

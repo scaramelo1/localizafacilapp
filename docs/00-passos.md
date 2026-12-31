@@ -944,3 +944,6 @@ Status: ⬜ a fazer · 🟡 em andamento · ✅ feito
     já misturada no verde, assunto à direita; cidade nova com foto não precisa de versão nova). Só sintaxe conferida na VPS
     (sem node_modules): tipos com .\scripts\tudo.ps1 -Tipo apk -ComTestes. ⬜ usuário: push, testar o APK, subir o .aab na Play
     e salvar "1.22.0" em Admin > Configurações > Aplicativo depois de liberada.
+127. ✅ scripts/tudo.ps1: clang caía no build ("frontend command failed due to signal", 31/12). O ninja abria um compilador por
+    núcleo; agora há limite pela memória do PC (CMAKE_JOB_POOLS no começo do android/build.gradle) e até 3 tentativas de
+    onde parou. ⬜ confirmar no PC do usuário (não dá para rodar o PowerShell na VPS).
