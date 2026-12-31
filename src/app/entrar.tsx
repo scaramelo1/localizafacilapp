@@ -178,7 +178,7 @@ export default function TelaEntrar() {
 
         <Botao
           titulo={mandando ? 'Aguarde...' : modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Mandar o link'}
-          icone={modo === 'entrar' ? 'login' : modo === 'criar' ? 'account-plus-outline' : 'email-send-outline'}
+          icone={modo === 'entrar' ? 'login' : modo === 'criar' ? 'account-plus-outline' : 'email-outline'}
           onPress={enviarEmail}
           desativado={mandando}
           estilo={{ marginTop: 16 }}

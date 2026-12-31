@@ -156,7 +156,7 @@ export default function TelaCategoria() {
           <CartaoProfissional p={item} origem="categoria" />
         </View>
       )}
-      ListFooterComponent={carregandoMais ? <ActivityIndicator style={{ marginVertical: 20 }} color={cores.textoSuave} /> : null}
+      ListFooterComponent={carregandoMais ? <ActivityIndicator style={{ marginVertical: 20 }} color={cores.textoSuave} /> : undefined}
       ListEmptyComponent={
         carregando ? (
           <Carregando />

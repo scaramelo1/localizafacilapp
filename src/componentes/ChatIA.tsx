@@ -2,7 +2,7 @@
 // igual ao chat do site dele (mesmo endereco: https://fsadesigners.com.br/s/chat.php). A conversa fica guardada no
 // celular (codigo do visitante por site) e, com a janela aberta, busca as respostas do dono a cada 6 segundos.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Armazenamento } from '../armazenamento';
@@ -28,7 +28,7 @@ export function ChatIA({ site, nome, aberto, aoFechar }: { site: string; nome: s
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const rolagem = useRef<ScrollView>(null);
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const visitante = useRef('');
   if (!visitante.current) visitante.current = codigoVisitante(site);
   const ultimo = msgs.length ? msgs[msgs.length - 1].id : 0;
